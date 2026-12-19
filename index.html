@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#00b4d8">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffd6e7">
@@ -1318,6 +1320,13 @@ $('#heroCard').innerHTML=heroSVG();
 $('#tagline').textContent='50 levels · '+window.TOTAL_STAGES+' tricky stages';
 $('#mMax').textContent=LEVELS.length*3;
 updMute();refreshStats();
+</script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
