@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffd6e7">
+<title>Save Mama - Tricky Rescue Puzzle</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(160deg,#ffd6e7,#ffe9c7 50%,#d6f0ff);font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#6a3a52}
+body{display:flex;align-items:center;justify-content:center}
+button{font-family:inherit}
+#app{position:relative;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;background:linear-gradient(170deg,#fff0f5,#fff4de 50%,#e4f5ff);border-radius:1.2em;box-shadow:0 1em 3em rgba(150,80,110,.3);font-size:16px;user-select:none;-webkit-user-select:none}
+@media (max-aspect-ratio:9/16){#app{border-radius:0}}
+#bgfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#bgfx span{position:absolute;bottom:-2em;opacity:.5;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-120vh) rotate(25deg);opacity:0}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:.7em .8em;gap:.45em;opacity:0;transform:translateY(3%) scale(.97);pointer-events:none;transition:opacity .35s,transform .35s;visibility:hidden}
+.screen.active{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.card{background:rgba(255,255,255,.85);border:.18em solid #fff;border-radius:1.2em;box-shadow:0 .3em 0 rgba(240,150,180,.35),0 .6em 1.2em rgba(200,120,150,.2)}
+.btn{border:0;cursor:pointer;font-weight:900;font-size:1em;color:#fff;padding:.7em 1.3em;border-radius:999px;background:linear-gradient(#ffb36b,#ff7a59);box-shadow:0 .28em 0 #d4533a,0 .6em 1em rgba(212,83,58,.3),inset 0 .2em .25em rgba(255,255,255,.55);text-shadow:0 .08em .12em rgba(0,0,0,.25);position:relative;overflow:hidden;transition:transform .1s,box-shadow .1s}
+.btn::after{content:'';position:absolute;left:8%;right:8%;top:6%;height:38%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.btn:active{transform:translateY(.22em);box-shadow:0 .06em 0 #d4533a,inset 0 .2em .25em rgba(255,255,255,.4)}
+.btn.green{background:linear-gradient(#8fe58a,#3fc26a);box-shadow:0 .28em 0 #26935a,0 .6em 1em rgba(38,147,90,.3),inset 0 .2em .25em rgba(255,255,255,.55)}
+.btn.green:active{box-shadow:0 .06em 0 #26935a}
+.btn.blue{background:linear-gradient(#8fd0ff,#4a9cf0);box-shadow:0 .28em 0 #2f6fc0,0 .6em 1em rgba(47,111,192,.3),inset 0 .2em .25em rgba(255,255,255,.55)}
+.btn.blue:active{box-shadow:0 .06em 0 #2f6fc0}
+.btn.pink{background:linear-gradient(#ffb0cf,#f2689a);box-shadow:0 .28em 0 #c04473,0 .6em 1em rgba(192,68,115,.3),inset 0 .2em .25em rgba(255,255,255,.55)}
+.btn.pink:active{box-shadow:0 .06em 0 #c04473}
+.btn.red{background:linear-gradient(#ff9a9a,#e04a4a);box-shadow:0 .28em 0 #a62b2b,0 .6em 1em rgba(166,43,43,.3),inset 0 .2em .25em rgba(255,255,255,.55)}
+.btn.red:active{box-shadow:0 .06em 0 #a62b2b}
+.btn.big{font-size:1.45em;padding:.7em 1em}
+.btn.sm{font-size:.8em;padding:.5em 1em}
+.ibtn{width:2.5em;height:2.5em;border-radius:50%;border:.15em solid #fff;background:linear-gradient(#fff,#ffe1ec);box-shadow:0 .2em 0 #f2a2bf;font-size:1em;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
+.ibtn:active{transform:translateY(.15em);box-shadow:0 .05em 0 #f2a2bf}
+.pill{background:linear-gradient(#fff,#fff0f5);border:.15em solid #ffc5d8;border-radius:999px;padding:.28em .75em;font-weight:900;font-size:.85em;display:inline-flex;align-items:center;gap:.3em;white-space:nowrap}
+/* title */
+#title{align-items:center;justify-content:space-between;padding-top:.9em}
+.trow{display:flex;width:100%;justify-content:space-between;align-items:center;gap:.4em}
+.trow .grp{display:flex;gap:.4em}
+.logo{text-align:center;line-height:.95;margin-top:.2em;animation:bobL 3s ease-in-out infinite}
+.logo .l1{font-size:3.1em;font-weight:900;letter-spacing:.02em;background:linear-gradient(#ff9ec0,#ff5f8f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.07em #fff;paint-order:stroke fill;filter:drop-shadow(0 .08em 0 #c8406f) drop-shadow(0 .3em .3em rgba(200,64,111,.3))}
+.logo .l2{font-size:3.6em;font-weight:900;background:linear-gradient(#ffd36b,#ff9a3c);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.07em #fff;paint-order:stroke fill;filter:drop-shadow(0 .08em 0 #c8742a) drop-shadow(0 .3em .3em rgba(200,116,42,.3))}
+.logo small{display:block;margin-top:.5em;font-size:.82em;font-weight:800;color:#b4607f}
+@keyframes bobL{50%{transform:translateY(-.25em) rotate(-1deg)}}
+.heroCard{width:100%;overflow:hidden;padding:0}
+.heroCard svg{display:block;width:100%;height:auto}
+.tbtns{width:100%;display:flex;flex-direction:column;gap:.7em;align-items:center}
+.tbtns .btn{width:84%}
+.counter{display:flex;gap:.6em;justify-content:center}
+/* map */
+.hdr{display:flex;align-items:center;gap:.5em}
+.hdr h2{margin:0;flex:1;text-align:center;font-size:1.3em;color:#c04473}
+.mapscroll{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:.5em;align-content:start;padding:.3em .2em 1em}
+.zone{grid-column:1/-1;font-weight:900;font-size:.82em;padding:.4em .8em;border-radius:999px;color:#fff;margin-top:.4em;text-shadow:0 .08em .1em rgba(0,0,0,.2)}
+.zone.z1{background:linear-gradient(90deg,#ffb36b,#ffcf8a)}.zone.z2{background:linear-gradient(90deg,#5db5f5,#8fd0ff)}.zone.z3{background:linear-gradient(90deg,#9b7cf0,#c3a8ff)}.zone.z4{background:linear-gradient(90deg,#f2689a,#ff9ac0)}
+.tile{border:.15em solid #fff;border-radius:1em;aspect-ratio:1/1.12;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;cursor:pointer;padding:.1em;box-shadow:0 .22em 0 rgba(0,0,0,.12);transition:transform .1s;color:#6a3a52}
+.tile:active{transform:scale(.94)}
+.tile .n{font-size:1.25em;line-height:1}
+.tile .s{font-size:.62em;color:#f5a31a;letter-spacing:-.05em;margin-top:.15em;text-shadow:0 .05em 0 rgba(0,0,0,.1)}
+.tile .s .off{color:#d7cbd2}
+.tile .tm{font-size:.52em;color:#8a6a7a;font-weight:800}
+.tile.z1{background:linear-gradient(#fff3df,#ffe0b5)}.tile.z2{background:linear-gradient(#eaf6ff,#c8e6ff)}.tile.z3{background:linear-gradient(#f3ecff,#dccdff)}.tile.z4{background:linear-gradient(#fff0f5,#ffc9dc)}
+.tile.locked{background:linear-gradient(#eee,#d8d3d6);color:#a99ea5;box-shadow:0 .22em 0 rgba(0,0,0,.08)}
+.tile.cur{animation:pulse 1.2s ease-in-out infinite;border-color:#ff7a9a}
+/* game */
+.top{display:flex;align-items:center;gap:.5em}
+.lvl{flex:1;text-align:center;line-height:1.1;min-width:0}
+.lvl b{display:block;font-size:1em;color:#c04473}
+.lvl small{font-size:.72em;font-weight:800;color:#a2708a;display:block;white-space:nowrap;overflow:hidden}
+.sbar{display:flex;align-items:center;gap:.5em}
+.sbar b{font-size:.78em;white-space:nowrap;color:#c04473}
+.segs{flex:1;display:flex;gap:.25em}
+.segs i{flex:1;height:.62em;border-radius:999px;background:#ffd9e5;border:.08em solid #fff}
+.segs i.done{background:linear-gradient(#8fe58a,#3fc26a)}
+.segs i.now{background:linear-gradient(#ffd36b,#ff9a3c);animation:pulse 1s ease-in-out infinite}
+.stats{display:flex;align-items:center;justify-content:space-between;gap:.4em}
+.hearts{font-size:1.05em;letter-spacing:.05em;filter:drop-shadow(0 .08em 0 rgba(0,0,0,.12))}
+.hintbtn{border:.14em solid #fff;background:linear-gradient(#fff3a8,#ffd54a);box-shadow:0 .2em 0 #d9a21c;border-radius:999px;font-weight:900;font-size:.76em;padding:.4em .8em;color:#8a5a00;cursor:pointer}
+.hintbtn:active{transform:translateY(.15em);box-shadow:0 .05em 0 #d9a21c}
+.hintbtn.used{background:linear-gradient(#e6ffd9,#aef0a0);box-shadow:0 .2em 0 #6bbb5a;color:#2d6a2a}
+.scenebox{overflow:hidden;padding:0;flex:none;border-radius:1.2em}
+.scenebox.evolve{animation:evo .9s ease-out}
+@keyframes evo{0%{filter:brightness(1.35) saturate(1.4)}100%{filter:none}}
+.scenebox svg{display:block;width:100%;height:auto}
+.story{flex:1;min-height:3.2em;overflow:auto;padding:.5em .8em;font-size:.84em;line-height:1.33;font-weight:700;display:flex;flex-direction:column;justify-content:center}
+.story .stag{font-size:.78em;font-weight:900;color:#ff7a59;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.1em}
+.opts{display:flex;flex-direction:column;gap:.5em}
+.opt{position:relative;display:flex;align-items:center;gap:.6em;border:.15em solid #ffb3cb;background:linear-gradient(#fff,#ffe9f1);border-radius:1.3em;padding:.35em .7em .35em .5em;text-align:left;font-weight:800;font-size:.78em;color:#7a3d57;cursor:pointer;box-shadow:0 .25em 0 #f090b0;min-height:4.4em;line-height:1.25;width:100%}
+.opt:active{transform:translateY(.2em);box-shadow:0 .05em 0 #f090b0}
+.opt.b{border-color:#a9d6ff;background:linear-gradient(#fff,#e8f3ff);box-shadow:0 .25em 0 #6fa8e8}
+.opt.b:active{box-shadow:0 .05em 0 #6fa8e8}
+.opt .ico{width:3.6em;height:3.6em;flex:none;animation:fl 3s ease-in-out infinite}
+.opt.b .ico{animation-delay:.5s}
+.ico svg{width:100%;height:100%;display:block;overflow:visible}
+.opt i{position:absolute;top:-.55em;left:.5em;width:1.7em;height:1.7em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.85em;color:#fff;background:linear-gradient(#ff9ec0,#f2689a);box-shadow:inset 0 .15em .2em rgba(255,255,255,.5),0 .12em 0 #c04473}
+.opt.b i{background:linear-gradient(#8fd0ff,#4a9cf0);box-shadow:inset 0 .15em .2em rgba(255,255,255,.5),0 .12em 0 #2f6fc0}
+.opt.wrong{animation:shake .5s;background:#ffd4d4;border-color:#ff6b6b;box-shadow:0 .25em 0 #e04a4a}
+.opt.right{background:#d7ffd9;border-color:#5ccf6a;box-shadow:0 .25em 0 #3aa84a}
+.shake{animation:shake .55s}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-.7em) rotate(-1deg)}35%{transform:translateX(.7em) rotate(1deg)}55%{transform:translateX(-.5em)}75%{transform:translateX(.4em)}}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.bob{animation:bobc 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.bob2{animation:bobc 1.8s ease-in-out infinite .3s;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bobc{50%{transform:translateY(-3px) scaleY(1.02)}}
+.walk{animation:walk .9s cubic-bezier(.3,1.1,.5,1) both}
+@keyframes walk{from{transform:translateX(var(--dx,0px))}to{transform:translateX(0)}}
+.haz{animation:hz 1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes hz{50%{transform:scale(1.15) rotate(6deg)}}
+.pop{animation:popin .6s cubic-bezier(.2,1.5,.4,1) both;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes popin{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.floaty{animation:fl 2.4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-4px)}}
+.heartfly{animation:hf 2s ease-in infinite}
+@keyframes hf{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-40px);opacity:0}}
+/* modal */
+.modal{position:absolute;inset:0;background:rgba(90,40,70,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:1em;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .25s;z-index:50}
+.modal.show{opacity:1;pointer-events:auto;visibility:visible}
+.mcard{width:100%;max-height:94%;overflow:auto;background:linear-gradient(#fffaf2,#ffeef4);border-radius:1.6em;padding:1.1em;text-align:center;border:.2em solid #fff;box-shadow:0 .5em 0 rgba(240,150,180,.5),0 1.2em 2em rgba(90,40,70,.35)}
+.modal.show .mcard{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.mtitle{font-size:1.55em;font-weight:900;color:#c04473;line-height:1.1;margin-bottom:.3em}
+.mwhy{font-size:.88em;font-weight:700;line-height:1.4;margin:.4em 0 .7em;color:#6a3a52}
+.mwhy.bad{background:#fff0f0;border:.12em dashed #ff9a9a;border-radius:1em;padding:.6em .7em}
+.mwhy.good{background:#effff0;border:.12em dashed #8fdc98;border-radius:1em;padding:.6em .7em}
+.mbtns{display:flex;flex-direction:column;gap:.55em;margin-top:.6em}
+.row2{display:flex;gap:.5em}.row2 .btn{flex:1;padding-left:.4em;padding-right:.4em}
+.setrow{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:1em;padding:.5em .8em;margin:.4em 0;font-weight:800;font-size:.9em}
+.starsRow{font-size:2.3em;letter-spacing:.05em;margin:.1em 0}
+.starsRow span{display:inline-block;filter:grayscale(1) opacity(.35)}
+.starsRow span.on{filter:none;animation:starpop .6s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d)}
+@keyframes starpop{0%{transform:scale(0) rotate(-90deg)}100%{transform:scale(1) rotate(0)}}
+.brk{width:100%;border-collapse:separate;border-spacing:0 .35em;font-size:.88em;font-weight:800}
+.brk td{background:#fff;padding:.45em .7em}
+.brk td:first-child{border-radius:.9em 0 0 .9em;text-align:left;color:#a2708a}
+.brk td:last-child{border-radius:0 .9em .9em 0;text-align:right;color:#c04473;font-size:1.1em}
+.brk small{display:block;font-size:.68em;color:#a2708a;font-weight:700}
+.note{font-size:.74em;font-weight:700;color:#a2708a;margin:.2em 0}
+.hrt{font-size:1.4em;margin:.2em 0}
+.msegs{display:flex;gap:.25em;margin:.3em 0}.msegs i{flex:1;height:.6em;border-radius:999px;background:#ffd9e5}.msegs i.done{background:linear-gradient(#8fe58a,#3fc26a)}
+#toast{position:absolute;left:50%;bottom:6%;transform:translate(-50%,2em);background:#6a3a52;color:#fff;padding:.6em 1.1em;border-radius:999px;font-weight:800;font-size:.85em;opacity:0;pointer-events:none;transition:.3s;z-index:90;text-align:center;max-width:90%}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.conf{position:absolute;top:-2em;z-index:80;pointer-events:none;animation:cf 2.4s ease-in forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bgfx"></div>
+
+  <!-- TITLE -->
+  <section id="title" class="screen active">
+    <div class="trow">
+      <div class="grp"><span class="pill">🪙 <b id="tCoins">0</b></span><span class="pill">⭐ <b id="tStars">0</b></span></div>
+      <div class="grp"><button class="ibtn" onclick="openSettings()" aria-label="Settings">⚙️</button><button class="ibtn muteBtn" onclick="toggleMute()" aria-label="Toggle sound">🔊</button></div>
+    </div>
+    <div class="logo"><div class="l1">Save</div><div class="l2">Mama!</div><small id="tagline">A tricky rescue puzzle for clever heroes</small></div>
+    <div class="card heroCard" id="heroCard"></div>
+    <div class="tbtns">
+      <button class="btn big green" onclick="sfx.click();playLevel(Math.min(S.unlocked,50))">▶ PLAY</button>
+      <button class="btn blue" onclick="sfx.click();openMap()">LEVELS (1–50)</button>
+    </div>
+    <div class="note" style="text-align:center">Progress saves automatically on this device</div>
+  </section>
+
+  <!-- MAP -->
+  <section id="map" class="screen">
+    <div class="hdr">
+      <button class="ibtn" onclick="sfx.click();show('title');refreshStats()" aria-label="Back">◀</button>
+      <h2>Choose a Level</h2>
+      <button class="ibtn muteBtn" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>
+    </div>
+    <div class="counter"><span class="pill">🪙 <b id="mCoins">0</b></span><span class="pill">⭐ <b id="mStars">0</b> / <span id="mMax">150</span></span></div>
+    <div class="mapscroll" id="mapGrid"></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div class="top">
+      <button class="ibtn" onclick="openPause()" aria-label="Pause">⏸</button>
+      <div class="lvl"><b id="gLvl">Level 1</b><small id="gTitle"></small></div>
+      <span class="pill">⏱ <b id="gTime">0:00</b></span>
+    </div>
+    <div class="sbar"><b id="stageTxt">Stage 1 / 2</b><div class="segs" id="segs"></div></div>
+    <div class="stats">
+      <span class="hearts" id="gHearts"></span>
+      <span class="pill">🪙 <b id="gCoins">0</b></span>
+      <button class="hintbtn" id="hintBtn" onclick="useHint()">💡 Hint</button>
+    </div>
+    <div class="card scenebox" id="sceneBox"></div>
+    <div class="card story"><div class="stag" id="stag">Set-up</div><div id="gStory"></div></div>
+    <div class="opts">
+      <button class="opt" id="optA" onclick="choose(0)"><i>A</i><div class="ico"></div><span></span></button>
+      <button class="opt b" id="optB" onclick="choose(1)"><i>B</i><div class="ico"></div><span></span></button>
+    </div>
+  </section>
+
+  <div class="modal" id="modal"><div class="mcard" id="mcard"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   SAVE MAMA - 50 multi-stage tricky rescue levels
+   Single file, vanilla JS, no external dependencies.
+   Stage fields: q (story), a/ai (option A text/iconKey), b/bi,
+   c (correct 0=A 1=B), w (why right), f (why wrong), h (hint).
+   Optional per-stage scene overrides: hazard, prop, mood.
+   iconKey format: "emoji+badgeEmoji|action" (see ACT templates).
+   ============================================================ */
+const HINT_COST = 100;
+const PENALTY = 10;
+const SAVE_KEY = 'saveMama_v2';
+
+const LEVELS = [
+/* ===== LEVELS 1-10 : WARM-UP (2 stages) ===== */
+{title:"Sizzle Panic",sceneType:"kitchen",mood:"panic",hazard:"🔥",prop:"🍳",stages:[
+ {q:"Mama's frying pan has burst into a grease fire! The tap is right beside the stove and a pot lid sits on the counter.",
+  a:"Splash water from the tap onto the pan",ai:"🚰+💦|go",b:"Slide the pot lid over the pan",bi:"🫕+🍳|go",c:1,
+  w:"No air, no fire! The lid smothered the flames.",f:"Water on burning grease makes the oil explode outward. Fire needs air, so smother it.",h:"What does every fire need to breathe?"},
+ {hazard:"💨",prop:"🪟",mood:"ouch",q:"The flames are out, but smoke fills the kitchen and the burner is still glowing red.",
+  a:"Turn off the burner and open a window",ai:"🪟+💨|go",b:"Peek under the lid to check the pan",bi:"👀+🍳|go",c:0,
+  w:"Burner off, fresh air in. Safe kitchen again!",f:"Lifting the lid lets air back in and the fire can flare up. Keep it shut until the pan cools.",h:"Keep that lid shut. What else is still heating the pan?"}
+]},
+{title:"Shocking Bath",sceneType:"bath",mood:"panic",hazard:"⚡",prop:"🔌",stages:[
+ {q:"Mama's plugged-in hair dryer fell into the bathtub and she is reaching into the water to grab it!",
+  a:"Unplug the dryer at the wall first",ai:"🔌+⚡|hi",b:"Grab Mama's arm and yank her away",bi:"🖐️+🛁|go",c:0,
+  w:"Power off first, then everything is safe to touch.",f:"If the water is live, touching Mama could shock you both. Cut the power before touching anything wet.",h:"A good rescuer stays safe too. What is the source of danger?"},
+ {hazard:"💧",prop:"🧻",mood:"ouch",q:"The power is off. Mama is dripping wet and the tile floor is slippery with soap.",
+  a:"Hand her a dry towel and a non-slip mat",ai:"🧻+🧼|hd",b:"Pull her across the floor quickly",bi:"🏃+💧|go",c:0,
+  w:"Dry feet on a grippy mat make a safe exit!",f:"Rushing over a soapy floor makes you both slip.",h:"Soap plus water plus speed equals a slide."}
+]},
+{title:"Wobbly Ladder",sceneType:"garden",mood:"panic",hazard:"🐈",prop:"🪜",stages:[
+ {q:"Mama is up a ladder, stretching for a cat stuck in the apple tree. The ladder's feet are sliding on the wet grass.",
+  a:"Climb up too and grab the cat",ai:"🧗+🐈|go",b:"Brace the ladder's base with hands and feet",bi:"🪜+🦶|hd",c:1,
+  w:"A braced base stops the skid.",f:"Two people on one sliding ladder doubles the wobble.",h:"Where does a ladder slip from, top or bottom?"},
+ {hazard:"🌳",prop:"🥫",mood:"calm",q:"The ladder is steady now, but Mama keeps stretching toward the cat, who will not come down.",
+  a:"Shake the tree so the cat falls",ai:"🌳+💥|go",b:"Hold a tuna can below to lure the cat down",bi:"🥫+🐟|go",c:1,
+  w:"A hungry cat follows its nose!",f:"A shaken cat panics, and Mama loses her balance.",h:"What do cats love more than climbing?"}
+]},
+{title:"Buzz Off",sceneType:"garden",mood:"panic",hazard:"🐝",prop:"🧃",stages:[
+ {q:"A bee swarm circles Mama's picnic and she is flailing. You are holding a sticky juice box.",
+  a:"Wave your arms and swat the bees",ai:"👋+🐝|go",b:"Put the juice far away as a decoy, then walk Mama off slowly",bi:"🧃+🚶|go",c:1,
+  w:"Bees chase sugar. The decoy drew them away.",f:"Swatting and flapping make bees feel attacked, and they sting.",h:"Bees love something you are holding. Use it."},
+ {hazard:"🐝",prop:"🗞️",mood:"panic",q:"Mama is indoors now, but one bee is buzzing at the window and she is frozen with fear.",
+  a:"Open the window wide so it can fly out",ai:"🪟+🐝|go",b:"Smack it with a rolled newspaper",bi:"🗞️+💥|go",c:0,
+  w:"An open window is an open door for a bee.",f:"A swatted bee gets angry. Let it leave on its own.",h:"Make leaving the easiest idea for the bee."}
+]},
+{title:"Peanut Problem",sceneType:"kitchen",mood:"ouch",hazard:"🥜",prop:"💉",stages:[
+ {q:"Mama ate a peanut cookie by mistake. Her lips are puffing up and she is wheezing. She is severely allergic. Her bag lies by the door.",
+  a:"Hand her a big glass of water",ai:"🥛+💧|go",b:"Grab the allergy auto-injector from her bag",bi:"💉+👜|hi",c:1,
+  w:"Her emergency medicine works fast.",f:"Water cannot stop a severe allergic reaction. Only her emergency medicine can.",h:"Mama carries something special for exactly this."},
+ {hazard:"🚑",prop:"📞",mood:"calm",q:"The injection worked and Mama is breathing easier. She insists she feels fine now.",
+  a:"Call an ambulance anyway",ai:"📞+🚑|hi",b:"Let her nap, she is fine",bi:"😴+🛏️|zz",c:0,
+  w:"Reactions can come back, so a hospital check is a must.",f:"A reaction can return hours later. Always get checked after emergency medicine.",h:"Emergency medicine can wear off."}
+]},
+{title:"Blind Laundry",sceneType:"home",mood:"calm",hazard:"🧺",prop:"🚗",stages:[
+ {q:"Mama is carrying a tower of laundry down the stairs and cannot see her feet. A toy car sits on step three.",
+  a:"Tiptoe ahead and quietly pick up the toy car",ai:"🚗+🤏|go",b:"Yell HURRY so she rushes past it",bi:"📢+🧺|hi",c:0,
+  w:"Problem removed before it became a problem.",f:"Rushing blindly makes her step faster, straight onto the toy car.",h:"The best fix removes the danger instead of speeding past it."},
+ {hazard:"💧",prop:"🧻",mood:"calm",q:"Car removed! But the basket leaked a puddle on the landing, right where Mama will step.",
+  a:"Toss a dry towel over the puddle",ai:"🧻+💧|go",b:"Tell her to jump over it blindly",bi:"🦘+🧺|go",c:0,
+  w:"A towel makes a safe, grippy landing.",f:"Jumping blind with a huge pile of laundry ends in a splash.",h:"Cover the hazard so there is nothing to slip on."}
+]},
+{title:"Rising Tide",sceneType:"beach",mood:"sleepy",hazard:"🌊",prop:"🏰",stages:[
+ {q:"Mama is napping on the beach. The waves creep closer every minute and her towel is already damp at the edges.",
+  a:"Build a little sand wall around her towel",ai:"🏰+🧱|go",b:"Gently wake her and move everything uphill",bi:"🏖️+⬆️|up",c:1,
+  w:"Moving away from the water beats fighting the ocean.",f:"The ocean always wins against sand walls. Mama gets soaked.",h:"You cannot beat the tide. What else can you change?"},
+ {hazard:"🩴",prop:"🏃",mood:"panic",q:"Mama is awake, but a wave grabs her sandals and bag and she starts to chase them into the surf.",
+  a:"Let them go and walk her uphill",ai:"🚶+🏖️|go",b:"Chase them into deeper water",bi:"🏊+🩴|go",c:0,
+  w:"Things can be replaced. Mama cannot.",f:"Chasing floating stuff into deeper waves is how people get swept out.",h:"Which is worth more: sandals or Mama?"}
+]},
+{title:"Locked In",sceneType:"bath",mood:"panic",hazard:"🔒",prop:"🪙",stages:[
+ {q:"Mama is stuck in the bathroom. The knob is jammed, but it has a tiny slot in the middle. You are holding a coin.",
+  a:"Slide the coin into the slot and turn",ai:"🪙+🔒|ok",b:"Kick the door down",bi:"🦶+🚪|go",c:0,
+  w:"Privacy locks have an emergency slot, and a coin is the key.",f:"Kicking a door is noisy, painful and could hit Mama. The slot exists for this.",h:"Why would a bathroom knob have a slot in it?"},
+ {hazard:"🌊",prop:"🚰",mood:"ouch",q:"The door is open, but the tub tap was left on and water is spilling over the edge!",
+  a:"Turn off the tap, then pull the plug",ai:"🚰+🛁|ok",b:"Mop the floor first",bi:"🧹+💧|go",c:0,
+  w:"Stop the source, then drain. Perfect order!",f:"Mopping while the tap still runs is a losing race.",h:"Stop the flow before you clean up."}
+]},
+{title:"Rotten Egg Smell",sceneType:"kitchen",mood:"ouch",hazard:"💨",prop:"💡",stages:[
+ {q:"The kitchen smells like rotten eggs and Mama feels dizzy beside the stove. It is a gas leak! The light switch is right by your hand.",
+  a:"Flip the light switch so you can see the leak",ai:"💡+💨|go",b:"Open windows, turn the gas off, touch no switches",bi:"🪟+🔥|no",c:1,
+  w:"Fresh air and no sparks. The gas is off and Mama is safe.",f:"A tiny spark from a switch can ignite leaking gas. Air it out, spark-free.",h:"Electric switches can make tiny sparks."},
+ {hazard:"☎️",prop:"📱",mood:"calm",q:"The gas is off and the windows are open. Mama wants to phone the gas company right now.",
+  a:"Call from outside the house",ai:"📱+🏡|go",b:"Call from the kitchen to describe the smell",bi:"☎️+🍳|go",c:0,
+  w:"Phones can spark too. The call is safest far from the leak.",f:"Even a phone can spark near leaking gas. Step outside first.",h:"Make the call far from the smell."}
+]},
+{title:"Midnight Walker",sceneType:"night",mood:"sleepy",hazard:"🌙",prop:"🛏️",stages:[
+ {q:"Mama is sleepwalking toward the top of the staircase with her eyes closed and her arms stretched out.",
+  a:"Softly guide her back to bed by the shoulders",ai:"🛏️+🤲|hd",b:"Shout her name and shake her awake",bi:"📢+😱|hi",c:0,
+  w:"A gentle guide keeps a sleepwalker calm.",f:"A sudden shock can startle her into a stumble, right at the stairs.",h:"Gentle beats loud, especially near stairs."},
+ {hazard:"🚪",prop:"🔐",mood:"sleepy",q:"Mama is back in bed, but the stair gate is wide open. How do you prevent a repeat tonight?",
+  a:"Close and lock the stair gate",ai:"🚪+🔐|ok",b:"Leave a note on her pillow: please don't sleepwalk",bi:"📝+🛏️|go",c:0,
+  w:"A locked gate works even while she is asleep.",f:"A sleeping Mama cannot read notes! Block the stairs instead.",h:"Asleep people cannot read, but they can bump into a gate."}
+]},
+/* ===== LEVELS 11-25 : MISDIRECTION (3 stages) ===== */
+{title:"Stuck Elevator",sceneType:"home",mood:"calm",hazard:"🛗",prop:"🔧",stages:[
+ {q:"Mama is stuck between floors in the elevator. The doors have a small gap. You see a red ALARM button and a crowbar leaning on the wall.",
+  a:"Pry the doors open with the crowbar",ai:"🔧+🛗|go",b:"Press ALARM and call out the floor number",bi:"🔔+🛗|hi",c:1,
+  w:"The alarm called the pros.",f:"Opening doors between floors risks the car moving or a fall into the shaft. The crowbar is the tempting trap.",h:"Trained people have tools you do not."},
+ {hazard:"😰",prop:"📞",mood:"panic",q:"Over the intercom Mama sounds dizzy and is breathing fast.",
+  a:"Tell her to sit down and breathe slowly",ai:"🪑+💨|hd",b:"Tell her to jump to restart the elevator",bi:"🦘+🛗|go",c:0,
+  w:"Slow breathing keeps her calm while help arrives.",f:"Jumping can jolt the elevator and scare her even more.",h:"Calm bodies think better."},
+ {hazard:"🧰",prop:"👷",mood:"calm",q:"The technician arrives. The car is stuck half a meter below the floor and Mama is by the door.",
+  a:"Jump up onto the floor right away",ai:"🦘+🚪|go",b:"Wait for the tech to level the car, then step out",bi:"👷+🛗|zz",c:1,
+  w:"Waiting for the level car means a safe step.",f:"A jump from a gap above a dark shaft is a gamble. The car could shift.",h:"Never leave a stuck car until it is level and secure."}
+]},
+{title:"Rusty or Shiny",sceneType:"garden",mood:"panic",hazard:"🔒",prop:"🗝️",stages:[
+ {q:"Mama is locked in the old garden shed. You hold a shiny key and a rusty key. The padlock is covered in rust and cobwebs. Dad says the shiny one was bought yesterday for the bike lock.",
+  a:"The shiny key, it looks perfect",ai:"🗝️+✨|go",b:"The rusty key, an old lock needs an old key",bi:"🗝️+🕸️|go",c:1,
+  w:"Old lock, old key. The shiny key belongs to the bike lock.",f:"The shiny key is brand new and was cut for a different lock.",h:"Which key is as old as the padlock?"},
+ {hazard:"🗄️",prop:"🧰",mood:"panic",q:"The door swings open. Inside, a tall shelf is leaning over Mama and creaking.",
+  a:"Hold the shelf with your hands while she crawls out",ai:"✋+🗄️|up",b:"Pull Mama out sideways first, then deal with the shelf",bi:"🏃+🗄️|go",c:1,
+  w:"Get people out first, fix things after.",f:"Holding a falling shelf is a great way to end up under it.",h:"People first, furniture second."},
+ {hazard:"⛽",prop:"🔦",mood:"calm",q:"It's pitch dark in the shed and it smells strongly of petrol. A lighter and an LED flashlight sit on the bench.",
+  a:"Use the LED flashlight",ai:"🔦+💡|ok",b:"Flick the lighter for light",bi:"🔥+⛽|go",c:0,
+  w:"No open flame near petrol fumes. Light without fire!",f:"Petrol fumes plus an open flame equals a fireball.",h:"What does petrol smell mean about flames?"}
+]},
+{title:"Big Bad Bark",sceneType:"garden",mood:"panic",hazard:"🐕",prop:"🎾",stages:[
+ {q:"A huge dog is snarling at Mama in the park and she froze. You have a tennis ball and a long stick.",
+  a:"Wave the stick and shout",ai:"🪵+📢|hi",b:"Throw the ball far away, then lead Mama off calmly",bi:"🎾+🐕|go",c:1,
+  w:"A ball says play, a stick says fight. The dog chased the ball.",f:"Waving a stick looks like a threat and makes the dog more aggressive.",h:"Give the dog something better to do."},
+ {hazard:"🐶",prop:"🧍",mood:"panic",q:"The dog trots back with the ball and heads toward Mama, who starts backing away.",
+  a:"Tell her to run",ai:"🏃+🐕|go",b:"Tell her to stand still, side-on, with no eye contact",bi:"🧍+🙈|zz",c:1,
+  w:"Still and calm is boring to a dog. Boring is safe.",f:"Running triggers a dog's chase instinct.",h:"Chasing is a dog's favorite game. Do not start it."},
+ {hazard:"🐕",prop:"🏷️",mood:"panic",q:"The dog growls again. His collar tag reads: 'I only growl when I am scared. I calm down when people sit down.'",
+  a:"Stand tall and stare him down",ai:"🧍+👀|go",b:"Slowly sit down beside Mama and look away",bi:"🪑+🙈|hd",c:1,
+  w:"The tag was the clue. Sitting down made him relax.",f:"Staring and looming over a scared dog is a challenge.",h:"Read the collar tag again."}
+]},
+{title:"Thin Ice",sceneType:"snow",mood:"panic",hazard:"🧊",prop:"🌿",stages:[
+ {q:"Mama broke through the pond ice and clings to the edge. The ice around the hole is cracking. A long branch lies beside you.",
+  a:"Lie flat and slide the branch to her",ai:"🪵+🙌|go",b:"Run to the hole and grab her hands",bi:"🏃+🧊|go",c:0,
+  w:"Spreading your weight keeps the ice from breaking. Reach, don't go.",f:"Running onto cracking ice means two people in the water.",h:"Spread your weight out and keep your distance."},
+ {hazard:"🧊",prop:"🪢",mood:"panic",q:"Mama grips the branch. The ice still creaks under you.",
+  a:"Stay flat and pull slowly while she kicks her legs",ai:"🪵+🦵|go",b:"Stand up and haul her out",bi:"💪+🧊|up",c:0,
+  w:"Staying flat keeps your weight spread while she swims out.",f:"Standing concentrates your weight on one small spot and the ice breaks.",h:"Keep lying down, even now."},
+ {hazard:"🥶",prop:"🧥",mood:"ouch",q:"Mama is out but soaked and shivering. A cabin is 100 steps away.",
+  a:"Rub her skin hard with snow",ai:"❄️+🤚|go",b:"Swap her wet coat for your dry one and walk to the cabin",bi:"🧥+🏠|hd",c:1,
+  w:"Dry layers and warmth are what matter now.",f:"Snow on cold skin makes her colder and hurts her skin.",h:"What stops cold: wet layers or dry layers?"}
+]},
+{title:"Dud Rocket",sceneType:"night",mood:"calm",hazard:"🎆",prop:"🪣",stages:[
+ {q:"A firework did not go off and sits quietly in the grass. Mama is bending down to check it with her face a few inches away.",
+  a:"Rush in and relight the fuse",ai:"🔥+🎆|go",b:"Pull Mama back, wait, then soak it with water",bi:"🪣+💦|go",c:1,
+  w:"Duds can go off late. Waiting and soaking made it harmless.",f:"Duds can explode late. Relighting means a face full of fireworks.",h:"Never trust something that is quiet but not finished."},
+ {hazard:"🧨",prop:"🪣",mood:"panic",q:"A spark drifts onto a box of fireworks beside the dud and starts smoldering.",
+  a:"Soak the spark and the box with the bucket",ai:"🪣+💦|go",b:"Stamp on the spark with your sneaker",bi:"��+🔥|go",c:0,
+  w:"Water from a distance puts it out safely.",f:"Stamping next to fireworks puts your foot right next to the blast.",h:"Use distance and water."},
+ {hazard:"💤",prop:"🗑️",mood:"calm",q:"Everything is soaked and quiet. Mama says: 'I will just carry the wet dud to the trash.'",
+  a:"Carry it to the trash now",ai:"🗑️+🎆|go",b:"Leave it soaking in the bucket until morning",bi:"🪣+🌙|zz",c:1,
+  w:"A long soak makes it truly harmless.",f:"A wet dud can still hold powder that wakes up when it dries.",h:"Patience keeps eyebrows."}
+]},
+{title:"Balloon Lift",sceneType:"garden",mood:"panic",hazard:"🎈",prop:"📌",stages:[
+ {q:"Mama has floated three meters off the ground, holding a hundred party balloons. You have a pin in your pocket.",
+  a:"Pop a few balloons so she sinks slowly",ai:"📌+🎈|dn",b:"Tell her to let go of every balloon",bi:"🙌+🎈|go",c:0,
+  w:"Fewer balloons, gentler landing.",f:"Letting go of all balloons means a three-meter drop.",h:"You want to come down gently, not all at once."},
+ {hazard:"⚡",prop:"🎀",mood:"panic",q:"A breeze pushes Mama toward power lines. Her balloons are shiny metal foil, which conducts electricity.",
+  a:"Steer her away from the wires with the ribbons",ai:"🎀+⚡|no",b:"Wait, wires are harmless",bi:"😴+⚡|zz",c:0,
+  w:"Foil plus power lines is a shocking idea. Steer clear!",f:"Metal foil can carry electricity from a power line.",h:"What does shiny metal do with electricity?"},
+ {hazard:"🎈",prop:"🪑",mood:"calm",q:"Mama lands, but leftover balloons keep lifting her heels off the ground and she wants to keep them for the party.",
+  a:"Tie the ribbons to a heavy bench",ai:"🪢+🪑|ok",b:"Hold them tight in one fist",bi:"✊+🎈|go",c:0,
+  w:"A heavy anchor holds the party balloons for her.",f:"A fist cannot hold a hundred balloons. She floats off again.",h:"Let something heavy do the holding."}
+]},
+{title:"Hot Handle",sceneType:"home",mood:"panic",hazard:"🔥",prop:"🚪",stages:[
+ {q:"Fire alarm! Mama is in the hallway with two doors. Door A: its handle is hot and smoke curls under it. Door B: its handle is cool and the gap is clear.",
+  a:"Open the hot-handled door, it is the shortest way",ai:"🔥+🚪|go",b:"Open the cool-handled door and take the longer way",bi:"🧊+🚪|ok",c:1,
+  w:"A hot door means fire behind it. The cool door led out safely.",f:"Opening a hot door feeds the fire with air. The shortest way is not always the safest.",h:"Feel which door is warm."},
+ {hazard:"💨",prop:"🧎",mood:"panic",q:"In the new corridor, thick smoke hangs near the ceiling.",
+  a:"Crawl low under the smoke",ai:"🧎+💨|dn",b:"Run upright holding your breath",bi:"🏃+😤|up",c:0,
+  w:"Cleaner air sits near the floor.",f:"Hot smoke rises, so standing up puts your face right in it.",h:"Where does hot smoke gather?"},
+ {hazard:"🐈",prop:"🚒",mood:"panic",q:"Outside, Mama realizes her cat is still inside and moves toward the door.",
+  a:"Hold Mama back and tell the firefighters where the cat is",ai:"🚒+🐈|hi",b:"Dash back inside for the cat",bi:"🏃+🚪|go",c:0,
+  w:"Never go back in. Firefighters have the gear to rescue the cat.",f:"Going back into a burning building is how a rescue becomes two emergencies.",h:"Who has the tools and training here?"}
+]},
+{title:"Lost at Dusk",sceneType:"forest",mood:"panic",hazard:"🌲",prop:"📣",stages:[
+ {q:"Mama wandered off the trail at dusk and is lost in the forest. She has a whistle. A search party is already on the way.",
+  a:"Tell her to stay put and blow the whistle in threes",ai:"📣+📍|hi",b:"Tell her to keep walking until she finds the path",bi:"🚶+🌲|go",c:0,
+  w:"Staying put makes her easy to find. Three blasts is the universal call for help.",f:"Walking on takes her deeper into the forest, farther from the searchers.",h:"Searchers look near where she was last seen."},
+ {hazard:"🔋",prop:"📱",mood:"calm",q:"It's cold and dark. Mama's phone has 3% battery and no signal.",
+  a:"Keep it on and scroll for signal",ai:"📱+📶|go",b:"Turn it off and flash its light only in threes",bi:"📱+🔦|hi",c:1,
+  w:"Saving battery for light signals is smarter than hunting for signal.",f:"Scrolling drains the last 3% and then it's pitch dark.",h:"Battery is a rescue tool. Spend it on the signal that works."},
+ {hazard:"🐕",prop:"🔦",mood:"happy",q:"Rescue lights appear. Mama hears dogs barking to her left and a stream gurgling to her right.",
+  a:"Walk quietly toward the stream",ai:"🌊+🚶|go",b:"Wave the light toward the barking and keep whistling",bi:"🔦+📣|hi",c:1,
+  w:"Making noise and light toward the search team got her found.",f:"Moving quietly away from the rescuers hides her from them.",h:"Who is looking for her, the dogs or the stream?"}
+]},
+{title:"Seesaw Sandbag",sceneType:"garden",mood:"panic",hazard:"🧱",prop:"🎠",stages:[
+ {q:"Mama is stuck up high on the seesaw because a heavy sandbag sits on the other end. She wants to get down gently.",
+  a:"Hop onto the sandbag end to push it down",ai:"🧒+🧱|dn",b:"Lift the sandbag off the low end",bi:"🧱+⬆️|up",c:1,
+  w:"Less weight on the low end means Mama's side lowers gently.",f:"Adding more weight to the low end only pins Mama up higher.",h:"Her side is up because the other side is heavier."},
+ {hazard:"🐕",prop:"🐕",mood:"calm",q:"Mama is still a bit high. A heavy dog wanders over and you want her end to go lower.",
+  a:"Sit the dog on the sandbag end",ai:"🐕+🧱|dn",b:"Sit the dog on Mama's end",bi:"🐕+🪑|dn",c:1,
+  w:"Weight on Mama's end brings it down.",f:"More weight on the low end pushes Mama even higher.",h:"Weight pulls its own side down."},
+ {hazard:"🌀",prop:"🤚",mood:"panic",q:"The seesaw is balanced at last, but the seat wobbles and Mama is nervous about stepping off.",
+  a:"Hold her end steady until she steps off",ai:"🤚+🎠|hd",b:"Let go so it drops her gently",bi:"🙌+🎠|dn",c:0,
+  w:"A steady hand makes a safe step.",f:"Letting go makes her end slam down, a bump she doesn't need.",h:"A steady seat is a safe seat."}
+]},
+{title:"Scarf Snag",sceneType:"street",mood:"panic",hazard:"⚙️",prop:"🛑",stages:[
+ {q:"Mama's long scarf is caught in a moving escalator and it is tightening around her neck! There is a big red STOP button at the bottom.",
+  a:"Slam the big red STOP button",ai:"🛑+⚙️|hi",b:"Yank the scarf out with both hands",bi:"💪+🧣|go",c:0,
+  w:"Stopping the machine stops the pull.",f:"Yanking makes the scarf tighter, and the escalator pulls harder than you can.",h:"Stop the machine before you fight the machine."},
+ {hazard:"✂️",prop:"✂️",mood:"ouch",q:"The escalator stopped, but the scarf is still wound tight in the gap.",
+  a:"Cut the scarf free with scissors",ai:"✂️+🧣|go",b:"Pull Mama backward",bi:"💪+👩|up",c:0,
+  w:"A scarf can be replaced. Cutting it was quick and safe.",f:"Pulling hard against a tight scarf hurts her neck.",h:"Is the scarf worth more than her neck?"},
+ {hazard:"🚷",prop:"👷",mood:"calm",q:"Free and coughing, Mama sees people ready to restart the escalator.",
+  a:"Let them restart it, it looks fine",ai:"▶️+⚙️|go",b:"Insist staff inspect it before anyone rides",bi:"👷+⚙️|hi",c:1,
+  w:"A machine that grabbed a scarf needs an inspection.",f:"An uninspected escalator could grab the next person.",h:"Something snagged. Is it safe to assume it's fine?"}
+]},
+{title:"Sneaky Stinger",sceneType:"garden",mood:"ouch",hazard:"🐝",prop:"💳",stages:[
+ {q:"A bee stung Mama's arm and left its stinger in. Squeezing it with fingers or tweezers would push more venom in.",
+  a:"Pinch it out with your fingers",ai:"🤏+💪|go",b:"Scrape it sideways with a plastic card",bi:"💳+🐝|ok",c:1,
+  w:"Scraping removes the stinger without squeezing the venom sac.",f:"Pinching squeezes the venom sac, which makes the sting worse.",h:"Scrape, do not squeeze."},
+ {hazard:"🔴",prop:"🧊",mood:"ouch",q:"The stinger is out, but the arm is swelling and itchy.",
+  a:"Hold a cloth-wrapped cold pack on it",ai:"🧊+🩹|ok",b:"Rub honey and dirt on it",bi:"🍯+🟤|go",c:0,
+  w:"Cold calms swelling and itching.",f:"Dirt can cause infection and honey won't help the sting.",h:"Cool the swelling."},
+ {hazard:"😮",prop:"📞",mood:"ouch",q:"Which warning sign means Mama needs an ambulance right away?",
+  a:"Swollen lips and trouble breathing",ai:"📞+🚑|hi",b:"A little red bump that itches",bi:"🔴+🩹|go",c:0,
+  w:"Breathing trouble is an emergency. Call for help.",f:"A small itchy bump is normal. The real danger is trouble breathing or a swelling face.",h:"What is the most urgent thing a body needs?"}
+]},
+{title:"Lightning Field",sceneType:"storm",mood:"panic",hazard:"⛈️",prop:"🌳",stages:[
+ {q:"Lightning flashes over an open field. Mama is out in the middle. A lone tall tree is twenty steps away and a low ditch is five steps away.",
+  a:"Run her to the lone tall tree for cover",ai:"🌳+🏃|go",b:"Crouch low in the ditch, feet together",bi:"🕳️+🧎|dn",c:1,
+  w:"Stay low and avoid tall lonely objects.",f:"Lone tall trees attract lightning. It is the most dangerous place in a storm.",h:"Lightning loves the tallest thing around."},
+ {hazard:"☂️",prop:"☂️",mood:"panic",q:"Mama is holding a tall metal-spoke umbrella in the ditch.",
+  a:"Drop it far away and stay low",ai:"☂️+⬇️|dn",b:"Keep it open to stay dry",bi:"☂️+🌧️|go",c:0,
+  w:"A pointy metal umbrella is a lightning magnet.",f:"A tall metal umbrella attracts lightning. Dry is better than dead.",h:"What do tall metal things do in a storm?"},
+ {hazard:"⏱️",prop:"⏱️",mood:"calm",q:"Thunder now follows each flash by 3 seconds. When is it safe to leave the ditch?",
+  a:"As soon as the rain stops",ai:"🌦️+🚶|go",b:"30 minutes after the last thunder",bi:"⏱️+⛈️|zz",c:1,
+  w:"Lightning can strike miles from the rain. Wait for 30 quiet minutes.",f:"A storm can strike long after the rain stops.",h:"Lightning can hit well beyond the rain."}
+]},
+{title:"Leaky Rowboat",sceneType:"lake",mood:"panic",hazard:"💧",prop:"🧦",stages:[
+ {q:"Mama's rowboat has a hole near the bottom and water spurts in. You hand her a bucket and a wad of rags.",
+  a:"Bail with the bucket first",ai:"🪣+💦|go",b:"Stuff the rags into the hole first, then bail",bi:"🧦+🕳️|ok",c:1,
+  w:"Stop the leak first, then empty the boat. Smart order!",f:"Bailing while water keeps pouring in is a losing race.",h:"Stop the source before cleaning up."},
+ {hazard:"🧊",prop:"🧊",mood:"panic",q:"The leak is plugged, but the boat sits low under a heavy cooler full of ice.",
+  a:"Toss the cooler overboard",ai:"🧊+🌊|go",b:"Keep everything and row harder",bi:"🚣+💪|go",c:0,
+  w:"A lighter boat floats higher and safer.",f:"A heavy low boat can take on water over the sides in any wave.",h:"What makes a boat sit too low?"},
+ {hazard:"🪨",prop:"🚣",mood:"calm",q:"A sandy shore is 100 m to the left. A rocky island with jagged rocks is 50 m to the right.",
+  a:"Row to the nearer rocky island",ai:"🪨+🏝️|go",b:"Row to the sandy shore",bi:"🏖️+🚣|go",c:1,
+  w:"A soft sandy landing protects the patched hull.",f:"Jagged rocks would rip open the patched boat.",h:"Nearer is not always safer."}
+]},
+{title:"Rip Tide",sceneType:"beach",mood:"panic",hazard:"🌊",prop:"📣",stages:[
+ {q:"A rip current is dragging Mama straight out to sea. You shout advice from the sand.",
+  a:"Shout: swim straight back to shore!",ai:"🏊+⬅️|go",b:"Shout: swim sideways along the beach!",bi:"🏊+↔️|go",c:1,
+  w:"Rip currents are narrow. Swimming sideways escapes the pull.",f:"Swimming against a rip current tires her out fast.",h:"Rip currents are narrow. Go around, not against."},
+ {hazard:"🌊",prop:"🏄",mood:"ouch",q:"Mama is tiring out. A bodyboard lies on the sand next to you.",
+  a:"Throw her the bodyboard to float on",ai:"🏄+🛟|go",b:"Swim out to her yourself",bi:"🏊+🌊|go",c:0,
+  w:"Reach or throw, don't go. The board keeps her afloat.",f:"A tired swimmer can pull a rescuer down. Throw something that floats.",h:"Do not become the second person in trouble."},
+ {hazard:"🚩",prop:"🚩",mood:"calm",q:"Mama is safe, coughing on the sand. A red flag flaps above the lifeguard tower.",
+  a:"Swim again, but between the flags",ai:"🏊+🚩|go",b:"Stay out of the water, red means danger",bi:"🚩+🏖️|no",c:1,
+  w:"Red flag means stay out. Mama can build sandcastles instead!",f:"A red flag means dangerous water. Flags don't make it safe.",h:"What does red mean on a lifeguard flag?"}
+]},
+{title:"Ice Cube Myth",sceneType:"kitchen",mood:"ouch",hazard:"♨️",prop:"🚰",stages:[
+ {q:"Mama splashed boiling tea on her hand. It is bright red and stinging. The freezer is full of ice cubes.",
+  a:"Hold it under cool running water for ten minutes",ai:"🚰+🖐️|ok",b:"Rub ice cubes right on the burn",bi:"🧊+🔥|go",c:0,
+  w:"Cool water calms the burn without hurting the skin.",f:"Ice can damage burned skin even more. Cool, not freezing.",h:"Cool is helpful. Freezing is harmful."},
+ {hazard:"🫧",prop:"🩹",mood:"ouch",q:"A blister has formed on Mama's hand.",
+  a:"Leave it alone and cover it loosely",ai:"🩹+🫧|hd",b:"Pop it to let the fluid out",bi:"📌+🫧|go",c:0,
+  w:"An intact blister is nature's bandage.",f:"Popping a blister opens the door to infection.",h:"The blister is a natural cover."},
+ {hazard:"🧈",prop:"🧴",mood:"calm",q:"Auntie suggests putting butter on the burn, an old trick.",
+  a:"Cover with clean non-stick gauze",ai:"🩹+🧼|ok",b:"Spread butter on it",bi:"🧈+🔥|go",c:0,
+  w:"Clean, loose gauze protects the burn.",f:"Butter traps heat and germs. Keep the burn clean.",h:"Old tricks are not always good tricks."}
+]},
+
+/* ===== LEVELS 26-40 : HIGH-IQ LOGIC & CLUES (3-4 stages) ===== */
+{title:"Two Lying Signs",sceneType:"dungeon",mood:"calm",hazard:"🦊",prop:"🚪",stages:[
+ {q:"Fox's note: 'Every sign in this castle LIES.' The gate sign says: 'The LEFT path is safe.'",
+  a:"Take the left path",ai:"⬅️+🚪|go",b:"Take the right path",bi:"➡️+🚪|go",c:1,
+  w:"Every sign lies, so the left path is the dangerous one.",f:"Fox said every sign lies. If the sign says left is safe, left is the trap.",h:"Flip the meaning of the sign."},
+ {hazard:"🕹️",prop:"🔵",q:"Next corridor: a sign says 'DO NOT pull the blue lever.' The levers are red and blue.",
+  a:"Pull the blue lever",ai:"🔵+🕹️|go",b:"Pull the red lever",bi:"🔴+🕹️|go",c:0,
+  w:"The lying sign forbids the right lever, so blue it is.",f:"The sign lies. Its forbidden lever is the right one.",h:"If the sign lies, what does 'do not' really mean?"},
+ {hazard:"🦊",prop:"🚪",mood:"panic",q:"Mama is behind one of two doors. Door A: 'Mama is in this room.' Door B: 'Mama is NOT in this room.' Both signs are lies.",
+  a:"Open Door A",ai:"🅰️+🚪|go",b:"Open Door B",bi:"🅱️+🚪|go",c:1,
+  w:"A false means she is not in A. B false means she IS in B.",f:"If A's sign is a lie, Mama isn't there. The Fox lied on both doors.",h:"Make each sign false and see where Mama must be."}
+]},
+{title:"The First Match",sceneType:"snow",mood:"calm",hazard:"🥶",prop:"🕯️",stages:[
+ {q:"Mama's cabin is freezing. The stove holds damp logs and a pile of dry kindling.",
+  a:"Stack big damp logs first",ai:"🪵+💧|go",b:"Start with dry kindling, then add logs",bi:"🌿+🔥|go",c:1,
+  w:"Small dry fuel catches first and dries the logs.",f:"Damp logs refuse to catch a tiny flame.",h:"Small and dry catches first."},
+ {hazard:"💨",prop:"🔧",mood:"ouch",q:"Smoke rolls back into the room. The stove's flue lever is closed.",
+  a:"Open the flue first",ai:"🔧+💨|up",b:"Fan the smoke with a towel",bi:"🧻+💨|go",c:0,
+  w:"Smoke needs a way out. Open the flue!",f:"Fanning just pushes smoke around. The chimney is shut.",h:"Where is the smoke supposed to go?"},
+ {hazard:"🥶",prop:"🔥",mood:"calm",q:"One last matchstick. A candle, an oil lamp and the stove are all ready. What do you do first?",
+  a:"Strike the match",ai:"🔥+🪵|go",b:"Light the oil lamp",bi:"🪔+🔥|go",c:0,
+  w:"Nothing lights until the match does. First things first!",f:"You cannot light the lamp without the match. The match is always first.",h:"What lights the lamp, the candle and the stove?"}
+]},
+{title:"Bridge Limit",sceneType:"lake",mood:"panic",hazard:"🌉",prop:"📦",stages:[
+ {q:"The bridge sign says MAX 100 KG. Mama weighs 70 kg and you weigh 40 kg. Can you both step on at once?",
+  a:"No, cross one at a time",ai:"🚶+🌉|ok",b:"Yes, hold hands and cross together",bi:"🤝+🌉|go",c:0,
+  w:"70 + 40 = 110 kg, more than the limit.",f:"70 plus 40 is 110 kg. That's over the 100 kg limit.",h:"Add her weight and yours."},
+ {hazard:"📦",prop:"📦",mood:"calm",q:"Mama also wants to save her 40 kg crate. She would be carrying it across.",
+  a:"Carry it across slowly",ai:"📦+💪|up",b:"Cross empty-handed, then pull the crate over with a rope",bi:"🪢+📦|go",c:1,
+  w:"Mama and the crate cross separately, each under 100.",f:"70 plus 40 is 110 kg. Walking slowly does not make weight lighter.",h:"Do the crate and Mama have to be on the bridge at the same time?"},
+ {hazard:"🪢",prop:"🪢",mood:"calm",q:"The rope is on the near side. Someone must carry its end across first.",
+  a:"You cross first with the rope end (40 kg), then Mama",ai:"🧒+🪢|ok",b:"Mama carries the rope end and the crate together",bi:"👩+📦|go",c:0,
+  w:"You are light enough. Rope across, then Mama, then crate.",f:"Mama plus the crate is 110 kg. The bridge breaks.",h:"Who is light enough to go first?"}
+]},
+{title:"Four Liters",sceneType:"dungeon",mood:"calm",hazard:"💧",prop:"🫙",stages:[
+ {q:"A lock opens when exactly 4 liters sit in the 5L jug. You have a 5L jug, a 3L jug and a tap. First move?",
+  a:"Fill both jugs and pour them together",ai:"🫙+🚰|go",b:"Fill the 5L jug and pour it into the 3L jug",bi:"🫙+🔄|sw",c:1,
+  w:"Pouring 5 into 3 leaves exactly 2 liters in the big jug.",f:"Filling both gives 8 liters, nothing precise.",h:"5 minus 3 is a useful number."},
+ {hazard:"💧",prop:"🫙",mood:"calm",q:"The 3L jug is full and 2L remain in the 5L jug. You empty the 3L jug. Next?",
+  a:"Pour the 2L into the 3L jug",ai:"🫙+🔄|sw",b:"Refill the 5L jug right away",bi:"🚰+🫙|go",c:0,
+  w:"Now the 3L jug holds 2L and has room for exactly 1 more.",f:"Refilling first would lose the 2 liters you carefully measured.",h:"Keep the 2 liters!"},
+ {hazard:"🔐",prop:"🫙",mood:"calm",q:"The 3L jug holds 2L and the 5L jug is empty. How do you finish?",
+  a:"Fill the 5L jug, then top up the 3L jug (1L more)",ai:"🚰+🫙|ok",b:"Fill the 5L jug and pour it all into the 3L jug",bi:"🫙+🔁|go",c:0,
+  w:"5 minus 1 leaves exactly 4 liters. Lock open!",f:"The 3L jug can't hold the whole 5 liters.",h:"How much room is left in the 3L jug?"}
+]},
+{title:"Lava Stones",sceneType:"cave",mood:"panic",hazard:"🌋",prop:"🔢",stages:[
+ {q:"Mama is on a lava island. Safe stones glow 2, 4, 6, 8. Which stone is next?",
+  a:"Stone 10",ai:"🪨+🔟|go",b:"Stone 9",bi:"🪨+9️⃣|go",c:0,
+  w:"The stones add 2 each time.",f:"The pattern adds 2, so 9 is the wrong rhythm.",h:"How much does each stone add?"},
+ {hazard:"🌋",prop:"🔢",mood:"panic",q:"The next row glows 1, 2, 4, 8, 16. What comes next?",
+  a:"Stone 24 (add 8 again)",ai:"🪨+➕|go",b:"Stone 32 (it doubles)",bi:"🪨+✖️|go",c:1,
+  w:"Each stone doubles the last.",f:"The jumps grow: 1, 2, 4, 8. It is doubling, not adding.",h:"Look at the ratio between stones."},
+ {hazard:"🌋",prop:"🔢",mood:"panic",q:"The last row glows 1, 1, 2, 3, 5, 8. Which stone is safe next?",
+  a:"Stone 13 (add the last two)",ai:"🪨+➕|ok",b:"Stone 12 (add 4)",bi:"🪨+4️⃣|go",c:0,
+  w:"5 + 8 = 13. Fibonacci saved Mama!",f:"Each stone is the sum of the two before it, not +4.",h:"Add the last two numbers together."}
+]},
+{title:"Mirror Clock",sceneType:"street",mood:"panic",hazard:"🚆",prop:"🪞",stages:[
+ {q:"Mama's car stalled on a railway crossing. What is your first move?",
+  a:"Get Mama out of the car and away from the tracks",ai:"🚶+🚗|go",b:"Try restarting the engine again",bi:"🔑+🚗|go",c:0,
+  w:"People first. Cars can be replaced.",f:"Fiddling with the key wastes the seconds you don't have.",h:"Safety before the car."},
+ {hazard:"🕒",prop:"🪞",mood:"calm",q:"A sign says 'Train due at 3:00'. The only clock is in a mirror and shows 9:00.",
+  a:"Relax, six hours remain",ai:"😴+🕘|zz",b:"Mirrors flip clocks: it is 3:00, the train is here!",bi:"🪞+🕒|hi",c:1,
+  w:"Mirrors flip clocks. The real time was 3:00.",f:"The clock was reflected. In a mirror, 3:00 looks like 9:00.",h:"What does a mirror do to the clock's hands?"},
+ {hazard:"🚆",prop:"🛤️",mood:"panic",q:"The train horn blares and you are both on the tracks. Which way do you run?",
+  a:"Dash off the tracks diagonally toward the oncoming train",ai:"🏃+↗️|go",b:"Run along the tracks away from the train",bi:"🏃+🛤️|go",c:0,
+  w:"Leaving the tracks diagonally toward the train keeps you clear of flying debris.",f:"Running along the tracks keeps you in the train's path.",h:"Get off the rails, and not along them."}
+]},
+{title:"Honest Boxes?",sceneType:"dungeon",mood:"calm",hazard:"🦊",prop:"📦",stages:[
+ {q:"Two boxes hide Mama's key. Red box: 'The key is in the BLUE box.' Blue box: 'The key is in THIS box.' Both signs lie.",
+  a:"Open the blue box",ai:"🔵+📦|go",b:"Open the red box",bi:"🔴+📦|go",c:1,
+  w:"Blue's sign is false, so the key is not in blue. It is in red.",f:"If blue's sign lies, the key isn't in blue.",h:"Make both signs false."},
+ {hazard:"🦊",prop:"📦",mood:"calm",q:"Three boxes and EVERY sign lies. Box 1: 'The key is in Box 2.' Box 2: 'The key is in Box 3.' Box 3: 'The key is HERE.'",
+  a:"Open Box 1",ai:"1️⃣+📦|go",b:"Open Box 3",bi:"3️⃣+📦|go",c:0,
+  w:"Not in 2, not in 3, so it must be in Box 1.",f:"Box 3 claims the key is there, but every sign lies.",h:"Eliminate the boxes the signs point to."},
+ {hazard:"🦊",prop:"🔑",mood:"panic",q:"Box 1: 'The key is here.' Box 2: 'The key is not here.' Box 3: 'The key is not in Box 1.' Exactly ONE sign is true.",
+  a:"Open Box 3",ai:"3️⃣+📦|go",b:"Open Box 2",bi:"2️⃣+📦|go",c:1,
+  w:"Key in Box 2: only Box 3's sign is true. Any other box makes two signs true.",f:"If the key were in Box 3, signs 2 and 3 would both be true. Only one is allowed.",h:"Try each box and count how many signs would be true."}
+]},
+{title:"Quicksand",sceneType:"desert",mood:"panic",hazard:"🏜️",prop:"🪵",stages:[
+ {q:"Mama is sinking into quicksand up to her knees, thrashing wildly. A long log lies beside you.",
+  a:"Tell her to stay calm, lean back and wiggle her legs slowly",ai:"🧘+🦵|hd",b:"Pull her straight up as hard as you can",bi:"💪+🏜️|up",c:0,
+  w:"Slow movements let the sand loosen. Leaning back helps her float.",f:"Pulling hard against quicksand does not work. It grips tighter.",h:"Fast moves pack the sand tight. Slow moves loosen it."},
+ {hazard:"🏜️",prop:"🪵",mood:"calm",q:"Mama is floating on her back. The log is next to you.",
+  a:"Slide the log across the sand for her to grab",ai:"🪵+🙌|go",b:"Walk onto the soft sand to reach her",bi:"🚶+🏜️|go",c:0,
+  w:"A log spreads weight and gives her something solid to grab.",f:"Walking onto soft sand makes you sink too.",h:"Spread out the weight."},
+ {hazard:"👟",prop:"🌵",mood:"ouch",q:"She is out, but one shoe is stuck in the sand.",
+  a:"Dig for the shoe",ai:"⛏️+👟|go",b:"Leave the shoe and stay on firm ground",bi:"🚶+🌵|ok",c:1,
+  w:"A shoe is not worth another sink.",f:"Digging at the edge of quicksand can start the sinking all over again.",h:"What is more precious than a shoe?"}
+]},
+{title:"Keys, No Locks",sceneType:"dungeon",mood:"calm",hazard:"🔐",prop:"⌨️",stages:[
+ {q:"Mama's vault asks a riddle: 'I have a face and two hands, but no arms or legs.'",
+  a:"A clock",ai:"🕰️|go",b:"A doll",bi:"🪆|go",c:0,
+  w:"Clocks have faces and hands but no arms or legs.",f:"A doll has arms and legs. The riddle says it has none.",h:"What tells the time?"},
+ {hazard:"🔐",prop:"🧽",mood:"calm",q:"Next riddle: 'I am full of holes, yet I hold water.'",
+  a:"A bucket",ai:"🪣|go",b:"A sponge",bi:"🧽|go",c:1,
+  w:"A sponge is full of holes yet soaks up water.",f:"A bucket with holes would leak. This riddle says full of holes.",h:"What do you wash dishes with?"},
+ {hazard:"🔐",prop:"⌨️",mood:"panic",q:"Last riddle: 'I have keys but open no locks. I have space but no room. You can enter but never leave.'",
+  a:"Piano",ai:"🎹|go",b:"Keyboard",bi:"⌨️|go",c:1,
+  w:"A keyboard has keys, a space bar and an Enter key. Vault open!",f:"A piano has keys, but no space bar or Enter key.",h:"Think about what you type on."}
+]},
+{title:"Take More, Leave More",sceneType:"dungeon",mood:"calm",hazard:"🚪",prop:"👣",stages:[
+ {q:"The second vault asks: 'What gets bigger the more you take away?'",
+  a:"A hole",ai:"🕳️|go",b:"A pile",bi:"🏔️|go",c:0,
+  w:"Dig more out and a hole gets bigger.",f:"Taking from a pile makes it smaller.",h:"Think about digging."},
+ {hazard:"🚪",prop:"✉️",mood:"calm",q:"Next: 'What travels the world while staying in one corner?'",
+  a:"A bird",ai:"🐦+🌍|go",b:"A stamp",bi:"✉️+📮|go",c:1,
+  w:"A stamp stays in the corner of its envelope while it travels.",f:"A bird does not stay in one corner.",h:"Look at the corner of an envelope."},
+ {hazard:"🚪",prop:"👣",mood:"panic",q:"Final: 'The more of me you take, the more you leave behind.'",
+  a:"Footsteps",ai:"👣|go",b:"Money",bi:"💰|go",c:0,
+  w:"The more steps you take, the more footsteps you leave behind!",f:"If you take money, you do not leave more money behind. You have less.",h:"Think of walking along a beach."}
+]},
+{title:"Wrong Labels",sceneType:"dungeon",mood:"calm",hazard:"🦊",prop:"🍎",stages:[
+ {q:"Three baskets are labeled Apples, Oranges and Mixed. Fox swapped them so EVERY label is wrong. You may take one fruit from one basket. Which basket?",
+  a:"The basket labeled Mixed",ai:"🧺+🔀|go",b:"The basket labeled Apples",bi:"🧺+🍎|go",c:0,
+  w:"The Mixed label is wrong, so that basket holds only one fruit type.",f:"A basket labeled Apples could hold oranges or a mix, so one fruit tells you too little.",h:"Which label cannot be true no matter what?"},
+ {hazard:"🍊",prop:"🍊",mood:"calm",q:"You pulled an orange from the Mixed basket. So what is in the basket labeled Oranges?",
+  a:"Apples",ai:"🍎|ok",b:"A mix",bi:"🔀|go",c:0,
+  w:"Mixed holds oranges. The Apples label is wrong, so that basket is the mix. Oranges holds apples.",f:"If Oranges held a mix, the Apples basket would have to be apples, but its label is wrong.",h:"Work out the Apples basket first."},
+ {hazard:"🏷️",prop:"🏷️",mood:"panic",q:"Now Fox demands the labels be fixed. How many baskets get a different label?",
+  a:"All three",ai:"🏷️+3️⃣|go",b:"Only one",bi:"🏷️+1️⃣|go",c:0,
+  w:"Every label started out wrong, so every label changes.",f:"Fox made all three labels wrong, so all three must change.",h:"How many labels were wrong at the start?"}
+]},
+{title:"Two Guards",sceneType:"dungeon",mood:"calm",hazard:"💂",prop:"❓",stages:[
+ {q:"Guard Tom ALWAYS tells the truth. He says: 'The door on my left leads to Mama.'",
+  a:"Take the door on Tom's left",ai:"⬅️+💂|go",b:"Take the other door",bi:"➡️+💂|go",c:0,
+  w:"Tom tells the truth, so his left door is the one.",f:"Tom never lies. Believe him.",h:"Tom is the honest one."},
+ {hazard:"💂",prop:"❓",mood:"calm",q:"Guard Ned ALWAYS lies. He says: 'The door on my left leads to Mama.'",
+  a:"Take the door on Ned's left",ai:"⬅️+💂|go",b:"Take the other door",bi:"➡️+💂|go",c:1,
+  w:"Ned lies, so Mama is behind the other door.",f:"Ned always lies, so his left door is the trap.",h:"Flip a liar's answer."},
+ {hazard:"💂",prop:"❓",mood:"panic",q:"Now both guards stand together and you don't know which is the liar. One door hides Mama. You may ask ONE guard ONE question.",
+  a:"Ask: 'Which door would the OTHER guard say leads to Mama?' then pick the opposite",ai:"❓+💂|hi",b:"Ask: 'Which door leads to Mama?' and trust the answer",bi:"❓+🚪|go",c:0,
+  w:"Either way, the answer points to the wrong door. Choose the other one!",f:"You do not know whether you asked the liar or the honest guard.",h:"Ask a question where a lie and a truth give the same wrong answer."}
+]},
+{title:"Pressure Plate",sceneType:"dungeon",mood:"panic",hazard:"🗿",prop:"🏺",stages:[
+ {q:"Mama stepped onto a stone plate and something clicks: if the weight on it changes, spikes shoot out. She is holding a golden statue.",
+  a:"Tell her to jump off quickly",ai:"🦘+🗿|go",b:"Tell her to stay perfectly still",bi:"🧍+🗿|zz",c:1,
+  w:"If nothing changes, nothing triggers.",f:"Jumping changes the weight instantly. Spikes!",h:"What triggers the spikes?"},
+ {hazard:"⚖️",prop:"🎒",mood:"panic",q:"You need a replacement for the 5 kg statue. You have a bag, sand and a kitchen scale.",
+  a:"Fill the bag until the scale reads exactly 5 kg",ai:"⚖️+🎒|ok",b:"Fill it until it looks about the same",bi:"👀+🎒|go",c:0,
+  w:"Precision matters. Exactly 5 kg.",f:"'About the same' might be 50 grams off, and the plate notices.",h:"Use the scale."},
+ {hazard:"🏺",prop:"🎒",mood:"panic",q:"The bag is ready. How does Mama swap it with the statue?",
+  a:"Toss the statue to you, then throw the bag over",ai:"🤾+🏺|go",b:"Swap them in one smooth motion, hand to hand",bi:"🏺+🎒|sw",c:1,
+  w:"One smooth swap means the weight never changes.",f:"The moment the statue leaves her hands the plate is lighter. Spikes!",h:"There must never be a moment with less weight."},
+ {hazard:"🌧️",prop:"☂️",mood:"calm",q:"The plate stays quiet. A stone door asks: 'What goes up when rain comes down?'",
+  a:"An umbrella",ai:"☂️|ok",b:"A cloud",bi:"☁️|go",c:0,
+  w:"Umbrellas go up when the rain comes down!",f:"Clouds are already up. They don't go up when rain falls.",h:"What do you open when it rains?"}
+]},
+{title:"Crow's Trick",sceneType:"garden",mood:"calm",hazard:"⛓️",prop:"🪨",stages:[
+ {q:"The key to Mama's handcuffs is tied to a cork floating low in a tall, narrow jar with a little water. Your hand can't fit in.",
+  a:"Drop pebbles in to raise the water",ai:"🪨+🫙|up",b:"Shake the jar hard",bi:"💥+🫙|go",c:0,
+  w:"Pebbles displace water and lift the cork, like the clever crow.",f:"Shaking only makes the water slosh. The cork stays too deep.",h:"If you cannot reach the water, make the water rise."},
+ {hazard:"🫙",prop:"☁️",mood:"calm",q:"You have pebbles and cotton balls nearby. Which should go in the jar?",
+  a:"Cotton balls",ai:"☁️+🫙|go",b:"Pebbles, they sink and push water up",bi:"🪨+💧|up",c:1,
+  w:"Heavy things sink and make the water climb.",f:"Cotton balls float and soak up the water.",h:"What sinks?"},
+ {hazard:"🫙",prop:"📎",mood:"calm",q:"The water is nearly at the rim, but the cork is still a finger too far down.",
+  a:"Keep adding pebbles carefully",ai:"🪨+➕|up",b:"Tip the jar over to pour it out",bi:"🫙+🔄|dn",c:0,
+  w:"A few more pebbles lift the cork to your fingertips.",f:"Tipping the jar sloshes the cork back down.",h:"Patience and one more pebble."},
+ {hazard:"🔒",prop:"🗝️",mood:"panic",q:"You have the key. The handcuff lock is engraved with a tiny arrow curving counterclockwise.",
+  a:"Turn the key clockwise",ai:"🗝️+↪️|go",b:"Turn the key counterclockwise",bi:"🗝️+↩️|go",c:1,
+  w:"The engraved arrow was the clue. Handcuffs open!",f:"The lock's arrow showed the opposite direction.",h:"Look at the arrow on the lock."}
+]},
+{title:"The Opposite Note",sceneType:"dungeon",mood:"calm",hazard:"🦊",prop:"📜",stages:[
+ {q:"Mama's first note: 'Pull the lever that is NOT red.' The levers are red and blue.",
+  a:"Pull the red lever",ai:"🔴+🕹️|go",b:"Pull the blue lever",bi:"🔵+🕹️|go",c:1,
+  w:"Not red means blue.",f:"The note says NOT red.",h:"Read the word NOT."},
+ {hazard:"📜",prop:"📜",mood:"calm",q:"Second note: 'Ignore the first note and do the opposite.'",
+  a:"Pull the red lever",ai:"🔴+🕹️|go",b:"Pull the blue lever",bi:"🔵+🕹️|go",c:0,
+  w:"The opposite of 'not red' is red.",f:"The first note said blue. The opposite is red.",h:"Reverse the first note."},
+ {hazard:"📜",prop:"📜",mood:"calm",q:"Third note: 'Never refuse to pull the right lever.' The levers are left and right.",
+  a:"Pull the left lever",ai:"⬅️+🕹️|go",b:"Pull the right lever",bi:"➡️+🕹️|go",c:1,
+  w:"Never refuse to pull the right one means pull the right one.",f:"A double negative: never refuse means you must pull it.",h:"Two negatives make a positive."},
+ {hazard:"🦊",prop:"📜",mood:"panic",q:"Final note: 'Do the OPPOSITE of what this note says: Do NOT pull the left lever.'",
+  a:"Pull the left lever",ai:"⬅️+🕹️|go",b:"Pull the right lever",bi:"➡️+🕹️|go",c:0,
+  w:"The opposite of 'do NOT pull left' is 'DO pull left'. Double twist solved!",f:"The command is a negative. The opposite of 'don't' is 'do'.",h:"Flip the command: 'do not' becomes what?"}
+]},
+
+/* ===== LEVELS 41-50 : MASTER MIND-BENDING TRAPS (4-5 stages) ===== */
+{title:"Owl's Doors",sceneType:"dungeon",mood:"calm",hazard:"🦉",prop:"🚪",stages:[
+ {q:"Mama is behind one of three doors. If you guess completely at random, what are your odds?",
+  a:"One in three",ai:"🎲+🚪|go",b:"One in two",bi:"🎲+2️⃣|go",c:0,
+  w:"Three doors, one Mama: one in three.",f:"With three doors the odds are one in three, not one in two.",h:"Count the doors."},
+ {hazard:"🦉",prop:"🚪",mood:"calm",q:"You pick Door 1. The wise Owl, who knows where Mama is, opens Door 3: empty! He always opens an empty door you didn't pick. Stay or switch?",
+  a:"Stay with Door 1",ai:"1️⃣+🚪|zz",b:"Switch to Door 2",bi:"2️⃣+🚪|sw",c:1,
+  w:"Door 1 keeps its one-in-three. Door 2 now holds the other two-thirds!",f:"Your first pick was only right one time in three. Staying keeps that weak chance.",h:"Your first pick was a one-in-three guess. The Owl knows."},
+ {hazard:"💯",prop:"🚪",mood:"calm",q:"A bigger trial: 100 doors. You pick one, and the Owl opens 98 empty doors, leaving yours and one other.",
+  a:"Stay with your first pick",ai:"🚪+🙅|zz",b:"Switch to the other door",bi:"🚪+🔄|sw",c:1,
+  w:"Your pick had a 1% chance. The other door carries the other 99%.",f:"Staying keeps your 1 in 100 shot.",h:"How likely was your first guess?"},
+ {hazard:"🦉",prop:"🪙",mood:"panic",q:"Now a twist: this Owl does NOT know where Mama is. He opens Door 3 at random and, luckily, it is empty.",
+  a:"Switching still doubles your odds",ai:"🦉+✖️|go",b:"Now it is a fair coin flip, switching changes nothing",bi:"🪙+🚪|ok",c:1,
+  w:"The Owl's reveal carried no knowledge, so the odds are even.",f:"The doubling only works when the Owl knowingly avoids Mama.",h:"Does this Owl know anything?"}
+]},
+{title:"Burning Ropes",sceneType:"dungeon",mood:"calm",hazard:"⏳",prop:"🪢",stages:[
+ {q:"Mama's time lock needs exactly 45 minutes. A rope burns for 60 minutes. If you light it at BOTH ends, how long does it burn?",
+  a:"30 minutes",ai:"🪢+🔥|ok",b:"15 minutes",bi:"🪢+⏱️|go",c:0,
+  w:"Two flames burn twice as fast: 30 minutes.",f:"Two flames halve the time to 30, not 15.",h:"Two flames, twice the speed."},
+ {hazard:"⏳",prop:"🪢",mood:"calm",q:"Warm-up: you need exactly 30 minutes using one rope. How?",
+  a:"Light one end and wait until half is burnt",ai:"🔥+🪢|go",b:"Light both ends and wait for it to burn out",bi:"🔥+🔥|ok",c:1,
+  w:"Both ends lit means it burns out in exactly 30 minutes.",f:"Ropes burn unevenly, so half the rope is not half the time.",h:"Don't measure the rope. Use both flames."},
+ {hazard:"⏳",prop:"🪢",mood:"calm",q:"Now two ropes for 45 minutes. What is the first step?",
+  a:"Light rope 1 at both ends and rope 2 at one end, together",ai:"🪢+🔥|go",b:"Light rope 2 at both ends only",bi:"🪢+⏱️|go",c:0,
+  w:"Rope 2 will have exactly 30 minutes left when rope 1 ends.",f:"Rope 2 at both ends alone only times 30 minutes.",h:"Light something at both ends AND something at one."},
+ {hazard:"🔥",prop:"🪢",mood:"panic",q:"Rope 1 has just burnt out (30 minutes). What now?",
+  a:"Light rope 2's other end, then wait for it to finish",ai:"🔥+🪢|ok",b:"Wait for rope 2 to burn halfway",bi:"👀+🪢|zz",c:0,
+  w:"30 minutes of rope left burns in 15 with two flames. Total 45!",f:"Uneven ropes make 'halfway' meaningless.",h:"What does a second flame do?"}
+]},
+{title:"River Crossing",sceneType:"lake",mood:"calm",hazard:"🦊",prop:"🛶",stages:[
+ {q:"Mama waits on the far bank. Your boat carries you plus one: her fox, her hen or her corn. The fox eats the hen, the hen eats the corn. Who goes first?",
+  a:"The fox",ai:"🦊+🛶|go",b:"The hen",bi:"🐔+🛶|go",c:1,
+  w:"Fox and corn are safe together, so the hen goes first.",f:"Leaving the hen and the corn alone means no more corn.",h:"Who can be left alone with whom?"},
+ {hazard:"🦊",prop:"🛶",mood:"calm",q:"The hen is across. You row back alone. Fox and corn wait. Who goes next?",
+  a:"The hen again",ai:"🐔+🛶|go",b:"The fox",bi:"🦊+🛶|go",c:1,
+  w:"Fox and corn are both safe to take. The fox goes.",f:"Hen again would just undo your trip.",h:"Don't repeat yourself."},
+ {hazard:"🐔",prop:"🛶",mood:"panic",q:"The fox is across with the hen. They can't stay together! What do you do?",
+  a:"Bring the hen back with you",ai:"🐔+↩️|sw",b:"Leave them and fetch the corn",bi:"🌽+🛶|go",c:0,
+  w:"Take the hen back so the fox cannot eat it.",f:"The fox would eat the hen the moment you row away.",h:"Don't leave the fox and hen alone."},
+ {hazard:"🌽",prop:"🛶",mood:"panic",q:"The hen is back at the start with the corn. The fox waits across. Who crosses now?",
+  a:"The corn",ai:"🌽+🛶|go",b:"The hen",bi:"🐔+🛶|go",c:0,
+  w:"Fox and corn are safe together. Then fetch the hen. All safe!",f:"Taking the hen again puts it with the fox.",h:"What is safe with the fox?"}
+]},
+{title:"Letter Count Code",sceneType:"dungeon",mood:"calm",hazard:"🔐",prop:"🔢",stages:[
+ {q:"Mama's safe shows: CAT = 3, DOG = 3, MOUSE = ?",
+  a:"5",ai:"🐭+5️⃣|go",b:"3",bi:"🐭+3️⃣|go",c:0,
+  w:"M-O-U-S-E has five letters.",f:"The numbers are letter counts. MOUSE has five letters.",h:"Count the letters."},
+ {hazard:"🔐",prop:"🔢",mood:"calm",q:"New pattern: ONE = 3, TWO = 3, THREE = 5. What is FIVE?",
+  a:"5",ai:"5️⃣|go",b:"4",bi:"4️⃣|go",c:1,
+  w:"F-I-V-E has four letters.",f:"It is a letter count: F, I, V, E makes four.",h:"Letters, not numbers."},
+ {hazard:"🔐",prop:"🔢",mood:"calm",q:"Next: what does SEVEN equal in this code?",
+  a:"7",ai:"7️⃣|go",b:"5",bi:"5️⃣|go",c:1,
+  w:"S-E-V-E-N has five letters.",f:"The code counts letters, so seven is five.",h:"Count the letters."},
+ {hazard:"🔐",prop:"🔢",mood:"panic",q:"Last question: which number word equals its own value in letters?",
+  a:"SIX",ai:"6️⃣|go",b:"FOUR",bi:"4️⃣|go",c:1,
+  w:"FOUR has four letters. The only word that matches itself!",f:"SIX has only three letters.",h:"Which number's word has that many letters?"}
+]},
+{title:"Sinking Car",sceneType:"lake",mood:"panic",hazard:"🚗",prop:"🔨",stages:[
+ {q:"Mama's car slid into a pond. It is floating, but slowly sinking. The door won't open because of water pressure. Her window is within reach.",
+  a:"Shout: Open the window NOW and climb out!",ai:"🪟+🧗|go",b:"Shout: Wait until the car fills up, then open the door",bi:"⏳+🚗|zz",c:0,
+  w:"While the car floats, the window is the fastest exit. Seatbelt, window, out!",f:"Waiting wastes the best escape time. Cold water and darkness make it harder later.",h:"The first minute is when a way out is easiest."},
+ {hazard:"🪟",prop:"🔨",mood:"panic",q:"The window won't go down because the power failed. Mama has a headrest with metal prongs.",
+  a:"Break the side window with the headrest prongs",ai:"🔨+🪟|go",b:"Kick the windshield open",bi:"🦶+🚗|go",c:0,
+  w:"Side windows shatter easily. Windshields are laminated and won't.",f:"A windshield is made not to break. Use the side window.",h:"Which window is toughest?"},
+ {hazard:"💧",prop:"👜",mood:"panic",q:"Water is at her chest. She wants to grab her purse.",
+  a:"Grab the purse first",ai:"👜+🚗|go",b:"Leave everything and climb out",bi:"🧗+🪟|go",c:1,
+  w:"Belongings can be replaced. Mama can't.",f:"Seconds spent on a purse are seconds you can't spare.",h:"What matters most?"},
+ {hazard:"🥶",prop:"🧣",mood:"ouch",q:"On the bank, Mama is soaked and shivering with pale lips.",
+  a:"Dry clothes, blankets and a warm sweet drink",ai:"🧣+🍵|hd",b:"A hot bath right away",bi:"🛁+🔥|go",c:0,
+  w:"Gentle warming is safest for a cold body.",f:"Sudden hot water can shock a chilled body. Warm up slowly.",h:"Warm up gently."}
+]},
+{title:"Poisoned Plate",sceneType:"dungeon",mood:"calm",hazard:"☠️",prop:"🍽️",stages:[
+ {q:"Fox: 'One plate is poisoned. I ALWAYS swap your plate with the other one before you eat.' One plate is neat, the other green and bubbling (the poisoned one).",
+  a:"Pick the neat plate",ai:"🍽️+✨|go",b:"Pick the green plate",bi:"🍽️+🫧|go",c:1,
+  w:"Fox swaps your plate. Choosing the poisoned one hands you the safe one!",f:"Fox swaps it. You would end up with the poisoned plate.",h:"Fox's swap changes what you end up eating."},
+ {hazard:"☠️",prop:"🍽️",mood:"calm",q:"New round. Fox: 'This time I NEVER swap.' The poison is still in the green plate.",
+  a:"Pick the neat plate",ai:"🍽️+✨|go",b:"Pick the green plate",bi:"🍽️+🫧|go",c:0,
+  w:"No swap means what you pick is what you eat.",f:"Without a swap, the green plate stays poisoned.",h:"Read Fox's new rule."},
+ {hazard:"🥤",prop:"🥤",mood:"calm",q:"Two cups. Fox ALWAYS lies and says: 'The poison is in the LEFT cup.'",
+  a:"Drink from the left cup",ai:"⬅️+🥤|go",b:"Drink from the right cup",bi:"➡️+🥤|go",c:0,
+  w:"Fox lies, so the poison is in the right cup. The left is safe.",f:"Fox lies. The right cup holds the poison.",h:"Flip a liar's answer."},
+ {hazard:"☠️",prop:"📝",mood:"panic",q:"Exactly one plate is poisoned and exactly one note is true. Plate 1: 'Both plates are safe.' Plate 2: 'Plate 1 is poisoned.'",
+  a:"Eat Plate 1",ai:"1️⃣+🍽️|go",b:"Eat Plate 2",bi:"2️⃣+🍽️|go",c:1,
+  w:"If Plate 2 were poisoned, both notes would be false. So Plate 1 is the poisoned one.",f:"Plate 1's note is false, but Plate 2's is true. That means Plate 1 is poisoned.",h:"Try each plate as the poisoned one and count the true notes."},
+ {hazard:"🦊",prop:"🍽️",mood:"panic",q:"Final round. Fox: 'I swap your plate TWICE before you eat.' The poison is in the green plate.",
+  a:"Pick the green plate",ai:"🍽️+🫧|go",b:"Pick the neat plate",bi:"🍽️+✨|go",c:1,
+  w:"Two swaps cancel out. What you pick is what you eat. Neat plate!",f:"Swapping twice undoes itself. You'd eat the poison.",h:"Two swaps equal no swap."}
+]},
+{title:"The Night Bridge",sceneType:"night",mood:"panic",hazard:"🌉",prop:"🏮",stages:[
+ {q:"Boy 1 min, Mama 2, Grandpa 5, Grandma 10. One lantern, a bridge for two, collapse in 17 minutes. A pair walks at the slower speed. Who should cross first?",
+  a:"Boy and Mama",ai:"🧒+👩|go",b:"Boy and Grandma",bi:"🧒+👵|go",c:0,
+  w:"Quick pair first, saving time.",f:"Sending the slowest person first wastes 10 minutes early.",h:"Keep the slow ones for a paired trip later."},
+ {hazard:"🏮",prop:"🏮",mood:"panic",q:"Boy and Mama are across. Who brings the lantern back?",
+  a:"Boy (1 min)",ai:"🧒+🏮|go",b:"Mama (2 min)",bi:"👩+🏮|go",c:0,
+  w:"The fastest walker returns the lantern.",f:"Mama needs 2 minutes. Boy needs only 1.",h:"Pick the fastest."},
+ {hazard:"👴",prop:"🏮",mood:"panic",q:"Boy is back with Grandpa and Grandma. Who crosses now?",
+  a:"Grandpa and Grandma together",ai:"👴+👵|go",b:"Grandma and Boy",bi:"👵+🧒|go",c:0,
+  w:"Pair the two slowest so you pay only once.",f:"Taking Boy again would waste the 10 minutes twice.",h:"Pay for slow walkers only once."},
+ {hazard:"🏮",prop:"🏮",mood:"panic",q:"Grandpa and Grandma are across with Mama. Who returns the lantern?",
+  a:"Grandpa (5 min)",ai:"👴+🏮|go",b:"Mama (2 min)",bi:"👩+🏮|go",c:1,
+  w:"Mama is the fastest on the far side.",f:"Grandpa is slower. Mama saves 3 minutes.",h:"Who is fastest on the far bank?"},
+ {hazard:"⏱️",prop:"🏮",mood:"panic",q:"Boy and Mama cross a last time. What does the whole plan cost?",
+  a:"17 minutes, just in time",ai:"⏱️+✅|ok",b:"19 minutes, too late",bi:"⏱️+💥|go",c:0,
+  w:"2 + 1 + 10 + 2 + 2 = 17 minutes. Family saved!",f:"Taking them one by one would be 19 minutes. This plan is 17.",h:"Add 2 + 1 + 10 + 2 + 2."}
+]},
+{title:"Algae Pond",sceneType:"lake",mood:"panic",hazard:"🦠",prop:"📅",stages:[
+ {q:"Algae doubles every day and covers the whole pond on day 30. How much is covered on day 29?",
+  a:"Half",ai:"🦠+🌗|go",b:"Almost all, 29/30",bi:"🦠+🟢|go",c:0,
+  w:"One doubling before full is half.",f:"Doubling means one day before full is exactly half.",h:"What is half of full, doubled?"},
+ {hazard:"🦠",prop:"📅",mood:"panic",q:"How much of the pond is covered on day 28?",
+  a:"One third",ai:"🦠+3️⃣|go",b:"One quarter",bi:"🦠+4️⃣|go",c:1,
+  w:"Half on 29, so half of half on 28: a quarter.",f:"Each day halves going backward: half, then a quarter.",h:"Halve it again."},
+ {hazard:"🦠",prop:"📅",mood:"panic",q:"If the pond had started with TWICE as much algae, which day would it be fully covered?",
+  a:"Day 29",ai:"📅+2️⃣9️⃣|go",b:"Day 15",bi:"📅+1️⃣5️⃣|go",c:0,
+  w:"Twice the start equals one day sooner.",f:"Doubling the start only saves one day.",h:"Twice as much is one doubling ahead."},
+ {hazard:"⛵",prop:"📅",mood:"panic",q:"Mama's boat gets trapped the moment the pond is HALF covered. On which day is she trapped?",
+  a:"Day 15",ai:"📅+1️⃣5️⃣|go",b:"Day 29",bi:"📅+2️⃣9️⃣|go",c:1,
+  w:"Half covered is day 29. The trap is almost the last day!",f:"Half is not the halfway day. It is one day before full.",h:"What day is half covered?"}
+]},
+{title:"Three Switches",sceneType:"home",mood:"calm",hazard:"💡",prop:"🎚️",stages:[
+ {q:"Mama is locked in by a puzzle door: name which of three switches runs which of three bulbs. You can enter the bulb room only ONCE. A bulb can give you two clues. Which?",
+  a:"Light and warmth",ai:"💡+🔥|ok",b:"Light and color",bi:"💡+🌈|go",c:0,
+  w:"A bulb tells you if it's lit, and whether it's warm.",f:"Color tells you nothing here. Heat is the second clue.",h:"What else does a bulb give off?"},
+ {hazard:"💡",prop:"🎚️",mood:"calm",q:"Plan: switch 1 on for ten minutes, then off. Then switch 2 on. Then enter. Which bulb is lit?",
+  a:"Switch 2's bulb",ai:"2️⃣+💡|go",b:"Switch 1's bulb",bi:"1️⃣+💡|go",c:0,
+  w:"Switch 2 is the only one on.",f:"Switch 1 was turned off before you entered.",h:"Which switch is on when you enter?"},
+ {hazard:"🔥",prop:"💡",mood:"calm",q:"You find a bulb that is OFF but warm. Which switch is it?",
+  a:"Switch 3",ai:"3️⃣+💡|go",b:"Switch 1",bi:"1️⃣+💡|go",c:1,
+  w:"Switch 1 was on for ten minutes, then off. It is still warm.",f:"Switch 3 was never on, so its bulb is cold.",h:"Which switch was on for ten minutes?"},
+ {hazard:"🧊",prop:"💡",mood:"calm",q:"The remaining bulb is off and cold. Which switch?",
+  a:"Switch 3",ai:"3️⃣+💡|go",b:"Switch 1",bi:"1️⃣+💡|go",c:0,
+  w:"Switch 3 was never touched.",f:"Switch 1 is the warm one. The cold one is the untouched switch.",h:"Which switch was never used?"},
+ {hazard:"🦊",prop:"🔑",mood:"panic",q:"Fox swaps all bulbs for LED bulbs that never get warm, and the rule says one entry only. How can you still solve it?",
+  a:"Look through the keyhole while flipping switches one by one",ai:"🔑+👀|go",b:"Use the same heat trick",bi:"🔥+💡|go",c:0,
+  w:"The rule limits entering, not peeking!",f:"LEDs stay cool. The heat trick no longer works.",h:"The rule says one entry. It does not say one look."}
+]},
+{title:"Fox's Last Buttons",sceneType:"dungeon",mood:"panic",hazard:"🦊",prop:"🔴",stages:[
+ {q:"The final trap! Only the FREEING button tells the truth. The other is a trap and lies. A says: 'Two plus two is five.' B says: 'The sky is blue.'",
+  a:"Press Button A",ai:"🅰️+🔴|go",b:"Press Button B",bi:"🅱️+🔴|go",c:1,
+  w:"The sky is blue is true, so B tells the truth and frees Mama.",f:"Two plus two is not five. A lies, so it is the trap.",h:"Which statement is actually true?"},
+ {hazard:"🦊",prop:"🔴",mood:"panic",q:"Both buttons are painted blue. A says: 'I am blue.' B says: 'I am green.'",
+  a:"Press Button A",ai:"🅰️+🔵|go",b:"Press Button B",bi:"🅱️+🟢|go",c:0,
+  w:"A tells the truth, so A is the freeing button.",f:"B claims to be green, but it is blue. B lies.",h:"Check each claim against the paint."},
+ {hazard:"🦊",prop:"🔴",mood:"panic",q:"A says: 'Button B is a trap.' B says: 'We are both traps.'",
+  a:"Press Button A",ai:"🅰️+🔴|go",b:"Press Button B",bi:"🅱️+🔴|go",c:0,
+  w:"A truthful B could never say both are traps. B lies, so A is the free one.",f:"If B told the truth, both would be traps, but one button must be free.",h:"Could a truthful button say 'we are both traps'?"},
+ {hazard:"🦊",prop:"🔴",mood:"panic",q:"A says: 'Both buttons are traps.' B says: 'Button A is a trap.'",
+  a:"Press Button A",ai:"🅰️+🔴|go",b:"Press Button B",bi:"🅱️+🔴|go",c:1,
+  w:"A can't truthfully call itself a trap, so A lies. B's claim is true and B is free.",f:"Button A claims 'both are traps'. A truthful button can't say that without contradicting itself.",h:"Suppose A is the true one. Does its sign hold up?"},
+ {hazard:"🦊",prop:"🔴",mood:"panic",q:"PLOT TWIST! Now the FREEING button LIES and the trap button tells the truth. A says: 'Both buttons are traps.' B says: 'Button A is NOT a trap.'",
+  a:"Press Button A",ai:"🅰️+🔴|go",b:"Press Button B",bi:"🅱️+🔴|go",c:0,
+  w:"If A were a truthful trap, both would be traps, impossible. So A lies and is the free one. Mama is free!",f:"B tells the truth that A is not a trap. That makes B the trap and A the freeing liar.",h:"The rules flipped. Who lies now?"}
+]},
+
+];
+
+/* ---------- save / load ---------- */
+function loadSave(){
+  const d={coins:300,unlocked:1,stars:{},best:{},reward:{},mute:false};
+  try{
+    const r=JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(r&&typeof r==='object')return Object.assign(d,r);
+  }catch(e){}
+  return d;
+}
+let S=loadSave();
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function totalStars(){let t=0;for(const k in S.stars)t+=S.stars[k]||0;return t;}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const rep=(n,f)=>{let s='';for(let i=0;i<n;i++)s+=f(i);return s;};
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1900);}
+
+/* ---------- audio (Web Audio API only) ---------- */
+let AC=null;
+function ac(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==='suspended')AC.resume();
+  return AC;
+}
+function tone(f,d,type,v,at,slide){
+  if(S.mute)return;
+  const c=ac();if(!c)return;
+  const t=c.currentTime+(at||0);
+  const o=c.createOscillator(),g=c.createGain();
+  o.type=type||'sine';
+  o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(v||.15,t+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(c.destination);
+  o.start(t);o.stop(t+d+.05);
+}
+const sfx={
+  click(){tone(660,.08,'triangle',.12);tone(880,.07,'triangle',.08,.05);},
+  stage(){[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.14,i*.09));},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.16,i*.11));tone(1319,.6,'sine',.12,.5);},
+  fail(){tone(190,.35,'sawtooth',.13,0,70);tone(140,.4,'square',.07,.12,60);},
+  coin(){tone(988,.08,'square',.06);tone(1319,.25,'square',.06,.08);},
+  hint(){[880,1175,1568].forEach((f,i)=>tone(f,.2,'sine',.1,i*.08));}
+};
+function updMute(){document.querySelectorAll('.muteBtn').forEach(b=>b.textContent=S.mute?'🔇':'🔊');}
+function toggleMute(){S.mute=!S.mute;save();updMute();if(!S.mute){ac();sfx.click();}}
+
+/* ---------- option icon templates ---------- */
+const ACT={
+  go:['#3fc26a','#e4fbe8','➜'],no:['#e04a4a','#ffe3e3','✕'],up:['#4a9cf0','#e1f0ff','↑'],dn:['#ff8f3c','#fff0df','↓'],
+  ok:['#2fb36a','#e0fbe9','✓'],zz:['#9b7cf0','#efe8ff','II'],hi:['#f5b020','#fff4d1','!'],hd:['#f2689a','#ffe6ef','♥'],sw:['#17a8b8','#dcf7fa','⇄']
+};
+function iconSVG(key){
+  const p=String(key).split('|'),em=p[0].split('+'),a=ACT[p[1]]||ACT.go;
+  return '<svg viewBox="0 0 56 56" aria-hidden="true">'+
+    '<rect x="2" y="2" width="52" height="52" rx="16" fill="'+a[1]+'" stroke="#fff" stroke-width="3"/>'+
+    '<rect x="2" y="2" width="52" height="52" rx="16" fill="none" stroke="'+a[0]+'" stroke-opacity=".35" stroke-width="1.5"/>'+
+    '<text x="28" y="37" font-size="27" text-anchor="middle">'+em[0]+'</text>'+
+    (em[1]?'<text x="14" y="50" font-size="15" text-anchor="middle">'+em[1]+'</text>':'')+
+    (p[1]==='no'?'<path d="M12 46 L44 14" stroke="#e04a4a" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>':'')+
+    '<circle cx="45" cy="11" r="9.5" fill="'+a[0]+'" stroke="#fff" stroke-width="2"/>'+
+    '<text x="45" y="'+(p[1]==='zz'?15:15.5)+'" font-size="'+(p[1]==='zz'?10:12)+'" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">'+a[2]+'</text></svg>';
+}
+
+/* ---------- SVG characters ---------- */
+function mamaSVG(mood){
+  const sk='#ffd9b8';
+  let eyes,mouth,arms,extra='';
+  const eyeDots='<circle cx="-9" cy="-122" r="3" fill="#4a2c2a"/><circle cx="9" cy="-122" r="3" fill="#4a2c2a"/><circle cx="-8" cy="-123" r="1" fill="#fff"/><circle cx="10" cy="-123" r="1" fill="#fff"/>';
+  switch(mood){
+    case 'panic':
+      eyes='<circle cx="-9" cy="-122" r="6" fill="#fff" stroke="#4a2c2a" stroke-width="1.5"/><circle cx="9" cy="-122" r="6" fill="#fff" stroke="#4a2c2a" stroke-width="1.5"/><circle cx="-9" cy="-122" r="2.4" fill="#4a2c2a"/><circle cx="9" cy="-122" r="2.4" fill="#4a2c2a"/><path d="M-16 -132 L-4 -129 M16 -132 L4 -129" stroke="#7a4a2b" stroke-width="2.4" stroke-linecap="round"/>';
+      mouth='<ellipse cx="0" cy="-107" rx="5" ry="7" fill="#c0392b"/>';
+      arms='<path d="M-20 -92 L-42 -126 M20 -92 L42 -126" stroke="'+sk+'" stroke-width="9" stroke-linecap="round" fill="none"/>';
+      extra='<path d="M28 -140 q-6 10 0 13 q6 -3 0 -13z" fill="#7fd3ff"/>';break;
+    case 'sleepy':
+      eyes='<path d="M-14 -122 q5 5 10 0 M4 -122 q5 5 10 0" stroke="#4a2c2a" fill="none" stroke-width="2.6" stroke-linecap="round"/>';
+      mouth='<ellipse cx="0" cy="-108" rx="3" ry="3.5" fill="#c0392b"/>';
+      arms='<path d="M-20 -92 L-30 -60 M20 -92 L30 -60" stroke="'+sk+'" stroke-width="9" stroke-linecap="round" fill="none"/>';
+      extra='<text x="26" y="-138" font-size="16" font-weight="900" fill="#6a8cff">Z</text><text x="38" y="-150" font-size="12" font-weight="900" fill="#6a8cff">z</text>';break;
+    case 'ouch':
+      eyes='<path d="M-14 -126 l8 7 M-6 -126 l-8 7 M6 -126 l8 7 M14 -126 l-8 7" stroke="#4a2c2a" stroke-width="2.4" stroke-linecap="round"/>';
+      mouth='<path d="M-8 -106 q4 -5 8 0 t8 0" stroke="#c0392b" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+      arms='<path d="M-20 -92 L-36 -70 M20 -92 L34 -108" stroke="'+sk+'" stroke-width="9" stroke-linecap="round" fill="none"/>';
+      extra='<text x="-44" y="-130" font-size="14">💫</text>';break;
+    case 'happy':
+      eyes='<path d="M-14 -120 q5 -8 10 0 M4 -120 q5 -8 10 0" stroke="#4a2c2a" fill="none" stroke-width="2.6" stroke-linecap="round"/>';
+      mouth='<path d="M-9 -110 q9 13 18 0z" fill="#c0392b"/>';
+      arms='<path d="M-20 -92 L-44 -110 M20 -92 L44 -110" stroke="'+sk+'" stroke-width="9" stroke-linecap="round" fill="none"/>';break;
+    default:
+      eyes=eyeDots;
+      mouth='<path d="M-8 -109 q8 8 16 0" stroke="#c0392b" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+      arms='<path d="M-20 -92 L-32 -62 M20 -92 L32 -62" stroke="'+sk+'" stroke-width="9" stroke-linecap="round" fill="none"/>';
+  }
+  return '<g class="bob"><ellipse cx="0" cy="2" rx="34" ry="6" fill="rgba(0,0,0,.14)"/>'+
+  '<rect x="-14" y="-30" width="9" height="30" rx="4" fill="'+sk+'"/><rect x="5" y="-30" width="9" height="30" rx="4" fill="'+sk+'"/>'+
+  '<ellipse cx="-10" cy="0" rx="10" ry="5" fill="#a0522d"/><ellipse cx="10" cy="0" rx="10" ry="5" fill="#a0522d"/>'+
+  arms+
+  '<path d="M-20 -98 Q0 -108 20 -98 L36 -26 Q0 -16 -36 -26Z" fill="#ff8fb1"/>'+
+  '<path d="M-20 -98 Q0 -86 20 -98" stroke="#fff" stroke-width="4" fill="none"/>'+
+  '<circle cx="-10" cy="-62" r="3.5" fill="#fff" opacity=".8"/><circle cx="10" cy="-50" r="3.5" fill="#fff" opacity=".8"/><circle cx="-4" cy="-40" r="3.5" fill="#fff" opacity=".8"/>'+
+  '<circle cx="0" cy="-153" r="12" fill="#7a4a2b"/>'+
+  '<circle cx="0" cy="-122" r="25" fill="'+sk+'"/>'+
+  '<path d="M-26 -122 Q-28 -152 0 -152 Q28 -152 26 -122 Q18 -140 0 -140 Q-18 -140 -26 -122Z" fill="#7a4a2b"/>'+
+  '<circle cx="-16" cy="-112" r="4.5" fill="#ff9bb5" opacity=".6"/><circle cx="16" cy="-112" r="4.5" fill="#ff9bb5" opacity=".6"/>'+
+  eyes+mouth+extra+'</g>';
+}
+function boySVG(mood){
+  const sk='#ffd9b8';
+  let eyes,mouth,brows;
+  if(mood==='happy'){
+    eyes='<path d="M-12 -88 q4 -7 8 0 M4 -88 q4 -7 8 0" stroke="#3a2a2a" fill="none" stroke-width="2.4" stroke-linecap="round"/>';
+    mouth='<path d="M-7 -79 q7 11 14 0z" fill="#c0392b"/>';brows='';
+  }else if(mood==='worried'){
+    eyes='<circle cx="-8" cy="-88" r="3" fill="#3a2a2a"/><circle cx="8" cy="-88" r="3" fill="#3a2a2a"/><circle cx="-7" cy="-89" r="1" fill="#fff"/><circle cx="9" cy="-89" r="1" fill="#fff"/>';
+    mouth='<ellipse cx="0" cy="-77" rx="3.5" ry="4.5" fill="#c0392b"/>';
+    brows='<path d="M-14 -97 L-4 -94 M14 -97 L4 -94" stroke="#3a2a2a" stroke-width="2.2" stroke-linecap="round"/>';
+  }else{
+    eyes='<circle cx="-8" cy="-88" r="3" fill="#3a2a2a"/><circle cx="8" cy="-88" r="3" fill="#3a2a2a"/><circle cx="-7" cy="-89" r="1" fill="#fff"/><circle cx="9" cy="-89" r="1" fill="#fff"/>';
+    mouth='<path d="M-6 -78 q6 5 12 0" stroke="#c0392b" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    brows='<path d="M-14 -94 L-4 -97 M14 -94 L4 -97" stroke="#3a2a2a" stroke-width="2.4" stroke-linecap="round"/>';
+  }
+  return '<g class="bob2"><ellipse cx="0" cy="2" rx="28" ry="5" fill="rgba(0,0,0,.14)"/>'+
+  '<rect x="-12" y="-30" width="8" height="28" rx="4" fill="'+sk+'"/><rect x="4" y="-30" width="8" height="28" rx="4" fill="'+sk+'"/>'+
+  '<ellipse cx="-9" cy="0" rx="9" ry="5" fill="#3f78d6"/><ellipse cx="9" cy="0" rx="9" ry="5" fill="#3f78d6"/>'+
+  '<path d="M-16 -42 L16 -42 L18 -26 L-18 -26Z" fill="#4a5fa8"/>'+
+  '<path d="M-17 -74 Q0 -80 17 -74 L16 -40 L-16 -40Z" fill="#ff6b6b"/>'+
+  '<path d="M-17 -68 L-34 -50 M17 -68 L36 -80" stroke="'+sk+'" stroke-width="8" stroke-linecap="round" fill="none"/>'+
+  '<circle cx="0" cy="-90" r="22" fill="'+sk+'"/>'+
+  '<path d="M-23 -92 Q-22 -118 0 -118 Q22 -118 23 -92 Q10 -100 -23 -92Z" fill="#3f78d6"/>'+
+  '<path d="M0 -104 Q20 -106 32 -96 Q16 -98 0 -97Z" fill="#2f5cb0"/>'+
+  '<circle cx="-14" cy="-82" r="4" fill="#ff9bb5" opacity=".6"/><circle cx="14" cy="-82" r="4" fill="#ff9bb5" opacity=".6"/>'+
+  brows+eyes+mouth+'</g>';
+}
+
+/* ---------- SVG backgrounds (reusable scene templates) ---------- */
+function bld(x,w,y,c){
+  const cols=Math.max(1,Math.floor(w/24)),rows=Math.max(1,Math.floor((225-y-14)/32));
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(225-y)+'" rx="4" fill="'+c+'"/>'+
+    rep(cols,i=>rep(rows,j=>'<rect x="'+(x+8+i*24)+'" y="'+(y+10+j*32)+'" width="12" height="16" rx="2" fill="#fff7d6"/>'));
+}
+const clouds='<g fill="#fff" opacity=".9"><ellipse cx="70" cy="40" rx="32" ry="11"/><ellipse cx="95" cy="31" rx="22" ry="10"/><ellipse cx="280" cy="56" rx="30" ry="10"/><ellipse cx="300" cy="47" rx="18" ry="9"/></g>';
+const sun='<circle cx="318" cy="38" r="22" fill="#ffe27a"/><circle cx="318" cy="38" r="30" fill="#ffe27a" opacity=".3"/>';
+const BG={
+  kitchen:{sky:['#fff3dc','#ffe2b8'],gr:'#e2b27a',deco:
+    '<rect x="24" y="26" width="84" height="66" rx="10" fill="#cdeeff" stroke="#fff" stroke-width="6"/><path d="M66 26v66M24 59h84" stroke="#fff" stroke-width="4"/>'+
+    '<rect x="230" y="44" width="110" height="8" rx="4" fill="#c98a52"/><circle cx="250" cy="34" r="10" fill="#fff"/><circle cx="282" cy="34" r="10" fill="#ffd1dc"/><circle cx="314" cy="34" r="10" fill="#fff"/>'+
+    '<rect x="0" y="150" width="360" height="75" fill="#f6d6a8"/><g stroke="#e8bb80" stroke-width="2"><path d="M0 170h360M0 190h360M0 210h360"/></g><rect x="150" y="60" width="60" height="50" rx="6" fill="#fff" stroke="#f2a2bf" stroke-width="5"/><circle cx="180" cy="85" r="10" fill="#ffb3cb"/>'},
+  bath:{sky:['#d8f6ff','#bdeeff'],gr:'#f1fcff',deco:
+    '<g stroke="#fff" stroke-opacity=".85" stroke-width="2">'+rep(9,i=>'<path d="M'+(i*45)+' 0V225"/>')+rep(6,i=>'<path d="M0 '+(i*45)+'H360"/>')+'</g>'+
+    '<circle cx="70" cy="70" r="34" fill="#e6fbff" stroke="#bda57c" stroke-width="6"/><path d="M52 60l14-10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'+
+    '<rect x="215" y="115" width="135" height="75" rx="24" fill="#fff" stroke="#a9dcef" stroke-width="4"/><rect x="224" y="124" width="117" height="26" rx="13" fill="#8fd8ff"/><circle cx="245" cy="118" r="7" fill="#fff"/><circle cx="262" cy="110" r="5" fill="#fff"/>'},
+  home:{sky:['#ffe4ec','#ffd6c9'],gr:'#d9a577',deco:
+    '<g opacity=".35" fill="#fff">'+rep(8,i=>'<rect x="'+(i*50)+'" y="0" width="25" height="225"/>')+'</g>'+
+    '<rect x="22" y="36" width="76" height="70" rx="8" fill="#cfeeff" stroke="#fff" stroke-width="6"/><path d="M60 36V106M22 71H98" stroke="#fff" stroke-width="4"/>'+
+    '<rect x="270" y="62" width="70" height="163" rx="10" fill="#c98a5a"/><circle cx="284" cy="150" r="5" fill="#ffd36b"/>'+
+    '<rect x="150" y="40" width="60" height="46" rx="6" fill="#fff" stroke="#e78fa8" stroke-width="5"/><path d="M180 78 l-14 -14 a8 8 0 0 1 14 -10 a8 8 0 0 1 14 10z" fill="#ff7a9a"/>'},
+  street:{sky:['#bfe8ff','#e8f7ff'],gr:'#8c93a8',fg:'<path d="M0 244H360" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>',deco:
+    clouds+bld(0,70,100,'#ffb7a5')+bld(75,60,130,'#ffd98f')+bld(140,80,85,'#a9d8ff')+bld(225,65,115,'#c8b6ff')+bld(295,65,95,'#9fe3c0')},
+  garden:{sky:['#aee6ff','#e7f9ff'],gr:'#8fd47a',fg:rep(9,i=>'<text x="'+(i*42+10)+'" y="'+(244+(i%3)*4)+'" font-size="12">'+['🌷','🌼','🌸'][i%3]+'</text>'),deco:
+    sun+clouds+'<ellipse cx="80" cy="238" rx="150" ry="70" fill="#b4e59a"/><ellipse cx="300" cy="242" rx="170" ry="80" fill="#a2dc88"/>'+
+    '<rect x="26" y="110" width="12" height="115" fill="#8a5a3c"/><circle cx="32" cy="100" r="40" fill="#5fbf6a"/><circle cx="14" cy="112" r="10" fill="#ff6b6b"/><circle cx="48" cy="92" r="10" fill="#ff6b6b"/><circle cx="36" cy="124" r="9" fill="#ff6b6b"/>'+
+    rep(6,i=>'<rect x="'+(130+i*38)+'" y="175" width="10" height="50" rx="3" fill="#fff"/>')+'<rect x="125" y="188" width="230" height="7" fill="#fff"/>'},
+  beach:{sky:['#aeeaff','#fff4cf'],gr:'#f8e1a6',deco:
+    sun+'<rect y="130" width="360" height="95" fill="#62cbe8"/><path d="M0 150q20 -10 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0" stroke="#fff" fill="none" stroke-opacity=".7" stroke-width="3"/><path d="M0 185q20 -10 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0" stroke="#fff" fill="none" stroke-opacity=".6" stroke-width="3"/>'+
+    '<path d="M230 128 L230 90 L262 128Z" fill="#fff"/><path d="M222 128 H268 L260 136 H230Z" fill="#ff8f6b"/>'},
+  forest:{sky:['#c7f0d0','#e9fbe5'],gr:'#6dbb72',deco:
+    rep(7,i=>'<g transform="translate('+(i*55+10)+' 0)"><rect x="-4" y="170" width="8" height="55" fill="#8a5a3c"/><path d="M-26 190 L0 105 L26 190Z" fill="#3f9a5a"/><path d="M-22 150 L0 85 L22 150Z" fill="#4fb36a"/></g>')+
+    '<circle cx="320" cy="40" r="20" fill="#ffd27a" opacity=".8"/>'},
+  lake:{sky:['#bfe9ff','#eefaff'],gr:'#92d57e',deco:
+    clouds+'<path d="M0 125 Q60 80 120 125 T240 125 T360 112 V125Z" fill="#9bd8a5"/><rect y="120" width="360" height="105" fill="#6fcff0"/><g stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"><path d="M20 150q15 -8 30 0t30 0"/><path d="M200 165q15 -8 30 0t30 0"/><path d="M110 190q15 -8 30 0t30 0"/></g>'},
+  cave:{sky:['#3a2a63','#6a4c93'],gr:'#4d3d78',deco:
+    rep(9,i=>'<path d="M'+(i*45)+' 0 L'+(i*45+22)+' '+(40+(i*37)%40)+' L'+(i*45+44)+' 0Z" fill="#2a1d4a"/>')+
+    '<polygon points="30,225 45,170 60,225" fill="#ff7ad9"/><polygon points="300,225 318,160 336,225" fill="#6af0ff"/><polygon points="325,225 335,190 345,225" fill="#ff7ad9"/><circle cx="180" cy="130" r="70" fill="#ff9a4a" opacity=".12"/>'},
+  night:{sky:['#14204d','#3b4f93'],gr:'#35507a',deco:
+    rep(24,i=>'<circle cx="'+((i*67)%340+10)+'" cy="'+((i*31)%110+10)+'" r="'+(1+(i%3)*.6)+'" fill="#fff"/>')+
+    '<circle cx="300" cy="50" r="22" fill="#fff6c9"/><circle cx="310" cy="44" r="20" fill="#1f2d65"/>'+
+    '<path d="M10 225V150L50 120L90 150V225Z" fill="#1e2f5a"/><rect x="40" y="165" width="20" height="20" rx="3" fill="#ffd36b"/>'},
+  snow:{sky:['#d9efff','#f4fbff'],gr:'#ffffff',deco:
+    '<ellipse cx="90" cy="235" rx="170" ry="75" fill="#eaf6ff"/><ellipse cx="300" cy="240" rx="150" ry="70" fill="#e1f1ff"/>'+
+    rep(3,i=>'<g transform="translate('+(30+i*150)+' 0)"><rect x="-4" y="170" width="8" height="55" fill="#7a5a3c"/><path d="M-24 190 L0 110 L24 190Z" fill="#4d9a7a"/><path d="M-12 140 L0 110 L12 140Z" fill="#fff"/></g>')+
+    rep(18,i=>'<circle cx="'+((i*53)%350+5)+'" cy="'+((i*29)%200+5)+'" r="2.2" fill="#fff"/>')},
+  dungeon:{sky:['#6b6f8d','#8a8eab'],gr:'#5d6080',deco:
+    '<g stroke="#5a5d78" stroke-width="2" opacity=".6">'+rep(8,i=>'<path d="M0 '+(i*30)+'H360"/>')+rep(8,i=>rep(6,j=>'<path d="M'+(j*65+(i%2)*32)+' '+(i*30)+'v30"/>'))+'</g>'+
+    '<rect x="40" y="75" width="8" height="30" fill="#7a5a3c"/><ellipse cx="44" cy="66" rx="10" ry="15" fill="#ffb347"/><ellipse cx="44" cy="69" rx="5" ry="9" fill="#fff1a8"/>'+
+    '<rect x="312" y="75" width="8" height="30" fill="#7a5a3c"/><ellipse cx="316" cy="66" rx="10" ry="15" fill="#ffb347"/><ellipse cx="316" cy="69" rx="5" ry="9" fill="#fff1a8"/>'+
+    '<path d="M140 225V120Q180 70 220 120V225Z" fill="#4a4d68"/>'},
+  storm:{sky:['#5c6682','#9aa5c0'],gr:'#6aa268',deco:
+    '<g fill="#444d66"><ellipse cx="80" cy="45" rx="60" ry="25"/><ellipse cx="200" cy="35" rx="70" ry="28"/><ellipse cx="310" cy="50" rx="55" ry="24"/></g>'+
+    '<path d="M160 50 L140 110 L165 110 L145 170 L190 95 L165 95 L185 50Z" fill="#ffe45c"/>'+
+    '<g stroke="#cfe3ff" stroke-width="1.6" opacity=".7">'+rep(26,i=>'<path d="M'+(i*14+4)+' '+(70+(i*37)%110)+' l-5 14"/>')+'</g>'},
+  desert:{sky:['#ffe7a6','#ffd08a'],gr:'#f0c27a',deco:
+    '<circle cx="300" cy="50" r="26" fill="#fff3b0"/><ellipse cx="70" cy="238" rx="150" ry="62" fill="#f7d08c"/><ellipse cx="310" cy="242" rx="150" ry="70" fill="#f3c47a"/>'+
+    '<rect x="320" y="140" width="14" height="85" rx="7" fill="#4aa15a"/><rect x="300" y="165" width="12" height="30" rx="6" fill="#4aa15a"/><rect x="335" y="150" width="12" height="25" rx="6" fill="#4aa15a"/>'}
+};
+
+/* ---------- scene composition (evolves per stage) ---------- */
+function stageProps(L,si){
+  let h=L.hazard,p=L.prop,m=L.mood;
+  for(let i=0;i<=si;i++){const s=L.stages[i];if(s.hazard)h=s.hazard;if(s.prop)p=s.prop;if(s.mood)m=s.mood;}
+  return {h:h,p:p,m:m};
+}
+function boyX(L,si,state){
+  if(state==='win')return 190;
+  return 62+Math.round(72*si/L.stages.length);
+}
+function sceneSVG(L,si,state,fromX){
+  const b=BG[L.sceneType]||BG.home,sp=stageProps(L,si);
+  const happy=(state==='win'||state==='cheer');
+  const mm=happy?'happy':sp.m;
+  const bm=happy?'happy':(state==='fail'?'worried':'brave');
+  const bx=boyX(L,si,state);
+  const dx=(fromX!==undefined&&fromX!==bx)?(fromX-bx):0;
+  let right;
+  if(state==='win')right='<text x="318" y="214" font-size="44" text-anchor="middle" class="floaty">🤗</text><text x="168" y="140" font-size="26" class="heartfly">💖</text><text x="225" y="100" font-size="20" class="heartfly" style="animation-delay:.7s">💕</text>';
+  else if(state==='cheer')right='<text x="318" y="214" font-size="44" text-anchor="middle" class="pop">✅</text>';
+  else right='<text x="318" y="214" font-size="44" text-anchor="middle" class="haz" key="'+si+'">'+sp.h+'</text>';
+  return '<svg viewBox="0 0 360 260" role="img" aria-label="'+L.title+'">'+
+  '<defs><linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+b.sky[0]+'"/><stop offset="1" stop-color="'+b.sky[1]+'"/></linearGradient></defs>'+
+  '<rect width="360" height="260" fill="url(#skg)"/>'+b.deco+
+  '<rect y="225" width="360" height="35" fill="'+b.gr+'"/><rect y="225" width="360" height="4" fill="rgba(255,255,255,.4)"/>'+(b.fg||'')+
+  '<g class="walk" style="--dx:'+dx+'px"><g transform="translate('+bx+' 234) scale(1.05)">'+boySVG(bm)+'</g>'+
+  (state==='win'?'':'<text x="'+(bx+62)+'" y="212" font-size="34" text-anchor="middle" class="floaty">'+sp.p+'</text>')+'</g>'+
+  '<g transform="translate(250 234) scale(.82)">'+mamaSVG(mm)+'</g>'+right+'</svg>';
+}
+function heroSVG(){
+  return '<svg viewBox="0 0 360 250"><defs><linearGradient id="hsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9ff"/><stop offset="1" stop-color="#fff2d9"/></linearGradient></defs>'+
+  '<rect width="360" height="250" fill="url(#hsk)"/>'+sun+clouds+
+  '<ellipse cx="80" cy="235" rx="170" ry="60" fill="#b4e59a"/><ellipse cx="300" cy="240" rx="170" ry="65" fill="#9fdc86"/>'+
+  '<text x="60" y="80" font-size="22" class="heartfly">💖</text><text x="300" y="120" font-size="20" class="heartfly" style="animation-delay:.8s">💕</text><text x="180" y="60" font-size="26" class="floaty">💗</text>'+
+  '<g transform="translate(115 238) scale(1.35)">'+boySVG('happy')+'</g>'+
+  '<g transform="translate(235 238) scale(1.1)">'+mamaSVG('happy')+'</g></svg>';
+}
+
+/* ---------- state ---------- */
+let cur={n:1,si:0,hearts:3,elapsed:0,mistakes:0,running:false,last:0,hints:{},locked:false};
+let tickId=null;
+const curLevel=()=>LEVELS[cur.n-1];
+const curStage=()=>LEVELS[cur.n-1].stages[cur.si];
+function totalSec(){return cur.elapsed/1000+cur.mistakes*PENALTY;}
+function updTimer(){
+  if(cur.running){const n=performance.now();cur.elapsed+=n-cur.last;cur.last=n;}
+  $('#gTime').textContent=fmt(totalSec());
+}
+function startTimer(){
+  if(cur.running)return;
+  cur.running=true;cur.last=performance.now();
+  if(!tickId)tickId=setInterval(updTimer,250);
+}
+function pauseTimer(){if(!cur.running)return;updTimer();cur.running=false;}
+function rewardFor(sec){
+  if(sec<=60)return 1000;
+  if(sec<=120)return Math.round(1000-(sec-60)/60*500);
+  return Math.max(150,Math.round(250-(sec-120)/180*100));
+}
+function starsFor(sec){return sec<=60?3:(sec<=120?2:1);}
+
+/* ---------- screens ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id===id));
+  if(id!=='game')pauseTimer();
+}
+function refreshStats(){
+  const c=S.coins,s=totalStars();
+  ['#tCoins','#mCoins','#gCoins'].forEach(q=>{$(q).textContent=c;});
+  $('#tStars').textContent=s;$('#mStars').textContent=s;
+}
+function openMap(){renderMap();refreshStats();show('map');}
+function renderMap(){
+  const zones=[[1,10,'z1','Warm-up · 1–10 · 2 stages'],[11,25,'z2','Misdirection · 11–25 · 3 stages'],[26,40,'z3','High-IQ Logic · 26–40 · 3–4 stages'],[41,50,'z4','Master Traps · 41–50 · 4–5 stages']];
+  let h='';
+  zones.forEach(z=>{
+    h+='<div class="zone '+z[2]+'">'+z[3]+'</div>';
+    for(let n=z[0];n<=z[1];n++){
+      const locked=n>S.unlocked,st=S.stars[n]||0;
+      if(locked){h+='<div class="tile locked" onclick="playLevel('+n+')"><div class="n">🔒</div><div class="tm">'+n+'</div></div>';}
+      else{
+        const stars=st?'<div class="s">'+rep(3,i=>i<st?'★':'<span class="off">★</span>')+'</div><div class="tm">'+fmt(S.best[n])+'</div>':'<div class="s"><span class="off">★★★</span></div><div class="tm">new</div>';
+        h+='<div class="tile '+z[2]+(n===S.unlocked&&!st?' cur':'')+'" onclick="playLevel('+n+')"><div class="n">'+n+'</div>'+stars+'</div>';
+      }
+    }
+  });
+  $('#mapGrid').innerHTML=h;
+}
+function playLevel(n){
+  if(n>S.unlocked){toast('🔒 Rescue Mama in level '+(n-1)+' first!');return;}
+  ac();startLevel(n);
+}
+
+/* ---------- game ---------- */
+function startLevel(n,hints){
+  closeModal();
+  cur={n:n,si:0,hearts:3,elapsed:0,mistakes:0,running:false,last:0,hints:hints||{},locked:false};
+  renderStage();show('game');
+  setTimeout(()=>{if($('#game').classList.contains('active')&&!modalOpen()&&!cur.locked)startTimer();},400);
+}
+function setOpt(id,text,ic){
+  const el=$('#opt'+id);
+  el.className='opt'+(id==='B'?' b':'');
+  el.querySelector('.ico').innerHTML=iconSVG(ic);
+  el.querySelector('span').textContent=text;
+}
+function renderStage(fromX){
+  const L=curLevel(),st=curStage(),tot=L.stages.length;
+  $('#gLvl').textContent='Level '+cur.n+' of 50';
+  $('#gTitle').textContent=L.title;
+  $('#stageTxt').textContent='Stage '+(cur.si+1)+' / '+tot;
+  $('#segs').innerHTML=rep(tot,i=>'<i class="'+(i<cur.si?'done':(i===cur.si?'now':''))+'"></i>');
+  $('#stag').textContent=cur.si===0?'Set-up':(cur.si===tot-1?'Final twist':'Plot thickens');
+  const sb=$('#sceneBox');
+  sb.innerHTML=sceneSVG(L,cur.si,'play',fromX);
+  sb.classList.remove('evolve','shake');
+  if(fromX!==undefined){void sb.offsetWidth;sb.classList.add('evolve');}
+  $('#gStory').textContent=st.q;
+  setOpt('A',st.a,st.ai);setOpt('B',st.b,st.bi);
+  updHearts();refreshStats();updHintBtn();updTimer();
+}
+function updHearts(){$('#gHearts').textContent=rep(3,i=>i<cur.hearts?'❤️':'🖤');}
+function updHintBtn(){
+  const b=$('#hintBtn');
+  if(cur.hints[cur.si]){b.textContent='💡 Show Hint';b.classList.add('used');}
+  else{b.textContent='💡 Hint −'+HINT_COST+'🪙';b.classList.remove('used');}
+}
+function choose(k){
+  if(cur.locked||modalOpen())return;
+  ac();cur.locked=true;pauseTimer();
+  const st=curStage();
+  if(k===st.c){$(k?'#optB':'#optA').classList.add('right');stageClear();}
+  else fail(k);
+}
+function stageClear(){
+  const L=curLevel(),st=curStage(),tot=L.stages.length;
+  if(cur.si===tot-1){win();return;}
+  sfx.stage();
+  $('#sceneBox').innerHTML=sceneSVG(L,cur.si,'cheer');
+  setTimeout(()=>{
+    modal('<div class="mtitle">✅ Stage '+(cur.si+1)+' cleared!</div>'+
+      '<div class="msegs">'+rep(tot,i=>'<i class="'+(i<=cur.si?'done':'')+'"></i>')+'</div>'+
+      '<div class="mwhy good">'+st.w+'</div>'+
+      '<div class="note">Clock paused · '+(tot-cur.si-1)+' more stage'+(tot-cur.si-1===1?'':'s')+' to rescue Mama</div>'+
+      '<div class="mbtns"><button class="btn big green" onclick="nextStage()">Next Stage ▶</button></div>');
+  },600);
+}
+function nextStage(){
+  sfx.click();closeModal();
+  const L=curLevel(),fromX=boyX(L,cur.si,'play');
+  cur.si++;cur.locked=false;
+  renderStage(fromX);startTimer();
+}
+function fail(k){
+  const L=curLevel(),st=curStage();
+  cur.hearts--;cur.mistakes++;
+  $(k?'#optB':'#optA').classList.add('wrong');
+  $('#sceneBox').innerHTML=sceneSVG(L,cur.si,'fail');
+  const sb=$('#sceneBox');sb.classList.remove('shake');void sb.offsetWidth;sb.classList.add('shake');
+  sfx.fail();updHearts();updTimer();
+  setTimeout(()=>{
+    const titles=['Oops! Plot twist!','That backfired!','Not quite, hero!','Mama sighs loudly!','Uh-oh, wrong move!'];
+    const t=titles[Math.floor(Math.random()*titles.length)];
+    if(cur.hearts>0){
+      modal('<div class="mtitle">💥 '+t+'</div><div class="hrt">'+rep(3,i=>i<cur.hearts?'❤️':'🖤')+'</div>'+
+        '<div class="mwhy bad"><b>Why it failed:</b><br>'+st.f+'</div>'+
+        '<div class="note">Mistake penalty: +'+PENALTY+' seconds · Your stage progress is kept</div>'+
+        '<div class="mbtns"><button class="btn big pink" onclick="retryStage()">↻ Retry Stage</button><button class="btn sm blue" onclick="toMap()">Level Map</button></div>');
+    }else{
+      modal('<div class="mtitle">💔 Out of Hearts!</div><div class="hrt">🖤🖤🖤</div>'+
+        '<div class="mwhy bad"><b>Why it failed:</b><br>'+st.f+'</div>'+
+        '<div class="note">Mama still needs you. Restart the level from Stage 1 with 3 fresh hearts and a new clock.</div>'+
+        '<div class="mbtns"><button class="btn big pink" onclick="restartLevel()">↻ Restart Level</button><button class="btn sm blue" onclick="toMap()">Level Map</button></div>');
+    }
+  },700);
+}
+function retryStage(){
+  sfx.click();closeModal();
+  cur.locked=false;
+  renderStage();
+  startTimer();
+}
+function restartLevel(){sfx.click();startLevel(cur.n,cur.hints);}
+function toMap(){sfx.click();closeModal();openMap();}
+function toTitle(){sfx.click();closeModal();refreshStats();show('title');}
+
+function win(){
+  const L=curLevel(),n=cur.n,tot=L.stages.length;
+  updTimer();
+  const sec=totalSec(),coins=rewardFor(sec),stars=starsFor(sec);
+  const prevReward=S.reward[n]||0,gain=Math.max(0,coins-prevReward);
+  const prevBest=S.best[n],newBest=(prevBest===undefined||sec<prevBest);
+  const replay=prevReward>0;
+  if(newBest)S.best[n]=sec;
+  S.reward[n]=Math.max(prevReward,coins);
+  S.stars[n]=Math.max(S.stars[n]||0,stars);
+  S.coins+=gain;
+  if(n<50)S.unlocked=Math.max(S.unlocked,n+1);
+  save();
+  $('#sceneBox').innerHTML=sceneSVG(L,cur.si,'win',boyX(L,cur.si,'play'));
+  sfx.win();confetti();
+  const thinking=cur.elapsed/1000,st=curStage();
+  setTimeout(()=>{
+    const last=n===50;
+    let h='<div class="mtitle">'+(last?'👑 You Saved Mama!':'🎉 Mama Saved!')+'</div>'+
+      '<div class="starsRow">'+rep(3,i=>'<span class="'+(i<stars?'on':'')+'" style="--d:'+(i*.25+.2)+'s">⭐</span>')+'</div>'+
+      '<div class="mwhy good">'+st.w+(last?'<br><b>Every trap solved. Mama gives you the biggest hug ever!</b>':'')+'</div>'+
+      '<table class="brk">'+
+      '<tr><td>⏱ Time Taken'+(cur.mistakes?'<small>'+fmt(thinking)+' + '+(cur.mistakes*PENALTY)+'s penalty</small>':'')+'</td><td>'+fmt(sec)+(newBest&&replay?' ✨':'')+'</td></tr>'+
+      '<tr><td>🪙 Coins Earned<small>≤1:00 = 1000 · 2:00 = 500</small></td><td id="coinCount">0</td></tr>'+
+      '<tr><td>⭐ Stars<small>≤1:00 = 3 · ≤2:00 = 2</small></td><td>'+stars+' / 3</td></tr>'+
+      '<tr><td>🧩 Stages cleared</td><td>'+tot+' / '+tot+'</td></tr></table>'+
+      (replay?'<div class="note">Replay: only improvements over your best reward are added (+'+gain+' coins).</div>':'')+
+      '<div class="mbtns">'+(last?'<button class="btn big green" onclick="toTitle()">🏠 Title Screen</button>':'<button class="btn big green" onclick="nextLevel()">Next Level ▶</button>')+
+      '<div class="row2"><button class="btn sm pink" onclick="replayLevel()">↻ Replay</button><button class="btn sm blue" onclick="toMap()">☰ Levels</button></div></div>';
+    modal(h);
+    countUp($('#coinCount'),coins);
+    refreshStats();
+  },900);
+}
+function countUp(el,to){
+  if(!el)return;
+  const t0=performance.now(),dur=900;
+  let played=false;
+  (function step(now){
+    const p=Math.min(1,(now-t0)/dur);
+    el.textContent=Math.round(to*p);
+    if(!played&&p>.05){played=true;sfx.coin();}
+    if(p<1)requestAnimationFrame(step);
+  })(t0);
+}
+function nextLevel(){sfx.click();startLevel(cur.n+1);}
+function replayLevel(){sfx.click();startLevel(cur.n);}
+function confetti(){
+  const a=$('#app'),em=['🎉','⭐','💖','✨','🪙'];
+  for(let i=0;i<30;i++){
+    const s=document.createElement('span');
+    s.className='conf';s.textContent=em[i%em.length];
+    s.style.left=(Math.random()*95)+'%';
+    s.style.animationDelay=(Math.random()*.7)+'s';
+    s.style.fontSize=(0.9+Math.random()*.9)+'em';
+    a.appendChild(s);setTimeout(()=>s.remove(),3400);
+  }
+}
+
+/* ---------- hint (per stage) ---------- */
+function useHint(){
+  if(cur.locked||modalOpen())return;
+  ac();
+  if(!cur.hints[cur.si]){
+    if(S.coins<HINT_COST){sfx.fail();toast('You need '+HINT_COST+' coins for a hint!');return;}
+    S.coins-=HINT_COST;cur.hints[cur.si]=true;save();refreshStats();updHintBtn();sfx.hint();
+  }else sfx.click();
+  pauseTimer();
+  modal('<div class="mtitle">💡 Clever Clue</div><div class="mwhy good" style="font-size:1em">'+curStage().h+'</div>'+
+    '<div class="note">The clock is paused while you read.</div>'+
+    '<div class="mbtns"><button class="btn big green" onclick="resumeGame()">Got it!</button></div>');
+}
+function resumeGame(){sfx.click();closeModal();if(!cur.locked)startTimer();}
+
+/* ---------- pause / settings ---------- */
+function openPause(){
+  if(modalOpen())return;
+  sfx.click();pauseTimer();
+  modal('<div class="mtitle">⏸ Paused</div><div class="note">Level '+cur.n+' · '+curLevel().title+' · Stage '+(cur.si+1)+'</div>'+
+    '<div class="mbtns"><button class="btn big green" onclick="resumeGame()">▶ Resume</button>'+
+    '<div class="row2"><button class="btn sm pink" onclick="restartLevel()">↻ Restart</button><button class="btn sm blue" onclick="toMap()">☰ Levels</button></div>'+
+    '<div class="row2"><button class="btn sm" onclick="toTitle()">🏠 Title</button><button class="btn sm muteBtn" onclick="toggleMute()">🔊</button></div></div>');
+  updMute();
+}
+function openSettings(){
+  sfx.click();
+  modal('<div class="mtitle">⚙️ Settings</div>'+
+    '<div class="setrow"><span>Sound effects</span><button class="btn sm muteBtn" onclick="toggleMute()">🔊</button></div>'+
+    '<div class="setrow"><span>Saved progress</span><button class="btn sm red" onclick="confirmReset()">Reset all</button></div>'+
+    '<div class="note">Coins: '+S.coins+' · Stars: '+totalStars()+' · Levels unlocked: '+S.unlocked+' / 50</div>'+
+    '<div class="mbtns"><button class="btn green" onclick="closeModal()">Close</button></div>');
+  updMute();
+}
+function confirmReset(){
+  sfx.click();
+  modal('<div class="mtitle">⚠️ Reset everything?</div><div class="mwhy bad">This erases ALL coins, stars, best times and unlocked levels from this device. It cannot be undone.</div>'+
+    '<div class="mbtns"><button class="btn red" onclick="resetAll()">Yes, erase it all</button><button class="btn green" onclick="openSettings()">No, keep my progress</button></div>');
+}
+function resetAll(){
+  try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+  S=loadSave();save();
+  closeModal();refreshStats();updMute();show('title');
+  toast('Progress reset. Fresh start!');
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&$('#game').classList.contains('active')&&!modalOpen()&&!cur.locked)openPause();
+});
+
+/* ---------- modal ---------- */
+function modal(html){$('#mcard').innerHTML=html;$('#modal').classList.add('show');updMute();}
+function closeModal(){$('#modal').classList.remove('show');}
+function modalOpen(){return $('#modal').classList.contains('show');}
+
+/* ---------- init ---------- */
+function fit(){const a=$('#app');a.style.fontSize=(a.clientWidth/22.5)+'px';}
+function initFx(){
+  const em=['💖','⭐','☁️','💗','✨','🌸'];let h='';
+  for(let i=0;i<12;i++){
+    h+='<span style="left:'+(Math.random()*95)+'%;font-size:'+(.9+Math.random()*1.2)+'em;animation-duration:'+(10+Math.random()*12)+'s;animation-delay:'+(-Math.random()*14)+'s">'+em[i%em.length]+'</span>';
+  }
+  $('#bgfx').innerHTML=h;
+}
+(function validate(){
+  let total=0;
+  if(LEVELS.length!==50)console.warn('LEVELS has '+LEVELS.length+' entries');
+  LEVELS.forEach((L,i)=>{
+    const n=i+1,s=L.stages.length;total+=s;
+    const lo=n<=10?2:(n<=25?3:(n<=40?3:4)),hi=n<=10?2:(n<=25?3:(n<=40?4:5));
+    if(s<lo||s>hi)console.warn('Level '+n+' has '+s+' stages');
+  });
+  window.TOTAL_STAGES=total;
+})();
+window.addEventListener('resize',fit);
+fit();initFx();
+$('#heroCard').innerHTML=heroSVG();
+$('#tagline').textContent='50 levels · '+window.TOTAL_STAGES+' tricky stages';
+$('#mMax').textContent=LEVELS.length*3;
+updMute();refreshStats();
+</script>
+</body>
+</html>
