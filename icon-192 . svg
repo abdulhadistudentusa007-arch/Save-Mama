@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgKids" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="52%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+    <linearGradient id="coinGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="heartGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fb7185" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+    <linearGradient id="glossTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="126" fill="url(#bgKids)" />
+  <ellipse cx="256" cy="112" rx="198" ry="96" fill="url(#glossTop)" />
+
+  <circle cx="110" cy="136" r="16" fill="#fde047" />
+  <circle cx="404" cy="120" r="20" fill="#fef08a" />
+  <circle cx="96" cy="368" r="14" fill="#bae6fd" />
+  <circle cx="418" cy="215" r="10" fill="#fbcfe8" />
+
+  <path d="M256 426l-108-100c-46-42-46-112 0-154 34-31 85-31 108 6 23-37 74-37 108-6 46 42 46 112 0 154z" fill="url(#heartGrad)" stroke="#ffffff" stroke-width="18" stroke-linejoin="round" />
+
+  <path d="M256 116l28 58 64 9-46 45 11 64-57-30-57 30 11-64-46-45 64-9z" fill="url(#coinGrad)" stroke="#ffffff" stroke-width="12" stroke-linejoin="round" />
+
+  <circle cx="398" cy="378" r="64" fill="url(#coinGrad)" stroke="#ffffff" stroke-width="14" />
+  <circle cx="398" cy="378" r="38" fill="none" stroke="#b45309" stroke-width="9" />
+  <path d="M398 348l10 20 22 3-16 15 4 22-20-10-20 10 4-22-16-15 22-3z" fill="#fffbeb" />
+</svg>
